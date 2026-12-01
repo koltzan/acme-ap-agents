@@ -1,0 +1,718 @@
+{
+  "memory_units": [
+    {
+      "id": "f9feda1287f7",
+      "bank_id": "validator",
+      "content": "Widgets Inc. catalog prices confirmed at $250 (A) / $500 (B)",
+      "tags": "[\"vendor:Widgets Inc.\", \"0ab49f9529\"]",
+      "source": "run:0ab49f9529",
+      "created_at": "2026-12-01T05:15:53+00:00",
+      "updated_at": "2026-12-01T05:15:53+00:00"
+    },
+    {
+      "id": "423fec732e8a",
+      "bank_id": "firm",
+      "content": "Widgets Inc. INV-1001 (invoice_1001.txt): approved, paid $5,000.00. This $5,000 first invoice from Widgets Inc. has line prices that match the inventory catalog exactly, zero fraud signals, and all controls clean per the validator. No address change, no notes contradicting the lines, and well below the $10k",
+      "tags": "[\"vendor:Widgets Inc.\", \"approved\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:16:10+00:00",
+      "updated_at": "2026-12-01T05:16:10+00:00"
+    },
+    {
+      "id": "787b6a1bbfaa",
+      "bank_id": "validator",
+      "content": "Gadgets Co. first invoice (INV-1002) used misspelled header and immediate due date despite Net 30 terms.",
+      "tags": "[\"vendor:Gadgets Co.\", \"e155578cab\"]",
+      "source": "run:e155578cab",
+      "created_at": "2026-12-01T05:16:48+00:00",
+      "updated_at": "2026-12-01T05:16:48+00:00"
+    },
+    {
+      "id": "4f235d41414d",
+      "bank_id": "vp",
+      "content": "Gadgets Co. first invoice combined immediate-due-date terms mismatch, misspelled header, and stock-exceed qty; treat unprofessional format as fraud signal per validator precedent.",
+      "tags": "[\"vendor:Gadgets Co.\", \"e155578cab\"]",
+      "source": "run:e155578cab",
+      "created_at": "2026-12-01T05:17:02+00:00",
+      "updated_at": "2026-12-01T05:17:02+00:00"
+    },
+    {
+      "id": "7470e4cb64b7",
+      "bank_id": "firm",
+      "content": "Gadgets Co. INV-1002 (invoice_1002.txt): rejected. This $15,000 first-time invoice from Gadgets Co. carries a hard blocking validation error (exceeds_stock: 20 units vs 5 in inventory) that policy requires us to reject so the vendor can correct and re-issue. Multiple supporting warnings exi",
+      "tags": "[\"vendor:Gadgets Co.\", \"rejected\", \"analyst_unprofessional_document_format\", \"exceeds_stock\", \"short_payment_window\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:17:12+00:00",
+      "updated_at": "2026-12-01T05:17:12+00:00"
+    },
+    {
+      "id": "30fbf842d04b",
+      "bank_id": "validator",
+      "content": "Fraudster LLC is unknown to AP with no approved master record or payment history",
+      "tags": "[\"vendor:Fraudster LLC\", \"2f057edb5c\"]",
+      "source": "run:2f057edb5c",
+      "created_at": "2026-12-01T05:17:53+00:00",
+      "updated_at": "2026-12-01T05:17:53+00:00"
+    },
+    {
+      "id": "e2d1f03d0eab",
+      "bank_id": "validator",
+      "content": "Any future invoices from this name should trigger immediate fraud review",
+      "tags": "[\"vendor:Fraudster LLC\", \"2f057edb5c\"]",
+      "source": "run:2f057edb5c",
+      "created_at": "2026-12-01T05:17:53+00:00",
+      "updated_at": "2026-12-01T05:17:53+00:00"
+    },
+    {
+      "id": "e862da908b1e",
+      "bank_id": "vp",
+      "content": "Fraudster LLC FakeItem invoices are always rejected outright as test/fraud patterns.",
+      "tags": "[\"vendor:Fraudster LLC\", \"2f057edb5c\"]",
+      "source": "run:2f057edb5c",
+      "created_at": "2026-12-01T05:18:03+00:00",
+      "updated_at": "2026-12-01T05:18:03+00:00"
+    },
+    {
+      "id": "ba09533ef77b",
+      "bank_id": "firm",
+      "content": "Fraudster LLC INV-1003 (invoice_1003.txt): rejected. Invoice has two blocking validation errors (invalid_due_date, zero_stock_item) plus five fraud signals including pressure language, immediate terms, unknown vendor, and non-stocked fictitious item. Policy mandates rejection for any blocking",
+      "tags": "[\"vendor:Fraudster LLC\", \"rejected\", \"fraud_signals\", \"invalid_due_date\", \"unknown_vendor\", \"zero_stock_item\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:18:10+00:00",
+      "updated_at": "2026-12-01T05:18:10+00:00"
+    },
+    {
+      "id": "64464e18f3cb",
+      "bank_id": "validator",
+      "content": "Precision Parts Ltd. first invoice; address 742 Evergreen Terrace, Springfield, IL 62704 is the approved master address",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"04761da9d0\"]",
+      "source": "run:04761da9d0",
+      "created_at": "2026-12-01T05:18:40+00:00",
+      "updated_at": "2026-12-01T05:18:40+00:00"
+    },
+    {
+      "id": "06b852d5b30d",
+      "bank_id": "firm",
+      "content": "Precision Parts Ltd. INV-1004 (invoice_1004.json): approved, paid $1,890.00. First invoice from Precision Parts Ltd totals $1,890 USD with remit address matching the vendor master exactly. No fraud signals, no findings from controls, consistent pricing/tax, and well under all escalation thresholds. No address change",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"approved\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:18:55+00:00",
+      "updated_at": "2026-12-01T05:18:55+00:00"
+    },
+    {
+      "id": "b80794d3f0d1",
+      "bank_id": "validator",
+      "content": "Precision Parts Ltd. issues revisions for PO amendments adding items like GadgetX at catalog prices.",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"524e194717\"]",
+      "source": "run:524e194717",
+      "created_at": "2026-12-01T05:19:34+00:00",
+      "updated_at": "2026-12-01T05:19:34+00:00"
+    },
+    {
+      "id": "9a50546509b1",
+      "bank_id": "validator",
+      "content": "GadgetX qty exactly matched current stock on this order (no exceeds flag).",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"524e194717\"]",
+      "source": "run:524e194717",
+      "created_at": "2026-12-01T05:19:34+00:00",
+      "updated_at": "2026-12-01T05:19:34+00:00"
+    },
+    {
+      "id": "5f8be68ffbff",
+      "bank_id": "vp",
+      "content": "Precision Parts Ltd. R1 revision of INV-1004: paid incremental $4050 difference only after original $1890; address and pricing matched master/catalog with no new risks.",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"524e194717\"]",
+      "source": "run:524e194717",
+      "created_at": "2026-12-01T05:19:43+00:00",
+      "updated_at": "2026-12-01T05:19:43+00:00"
+    },
+    {
+      "id": "5a3c7e410c9f",
+      "bank_id": "firm",
+      "content": "Precision Parts Ltd. INV-1004 (invoice_1004_revised.json): approved, paid $4,050.00. This is revision R1 of INV-1004 from known vendor Precision Parts Ltd. (prior invoice approved with exact address match and no issues). Only finding is the expected revision_of_processed warning; we pay solely the $4050 difference per playb",
+      "tags": "[\"vendor:Precision Parts Ltd.\", \"approved\", \"revision_of_processed\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:19:57+00:00",
+      "updated_at": "2026-12-01T05:19:57+00:00"
+    },
+    {
+      "id": "e5ebe6e9c0f2",
+      "bank_id": "validator",
+      "content": "Global Supply Chain Partners: first invoice used White House as remit-to (differs from master); requires phone confirmation before any payment.",
+      "tags": "[\"vendor:Global Supply Chain Partners\", \"f5a344a1d6\"]",
+      "source": "run:f5a344a1d6",
+      "created_at": "2026-12-01T05:20:34+00:00",
+      "updated_at": "2026-12-01T05:20:34+00:00"
+    },
+    {
+      "id": "bf01d50eca1d",
+      "bank_id": "vp",
+      "content": "Global Supply Chain Partners: Always reject on exceeds_stock or unverified remit change (e.g. to landmark like White House); phone confirmation with known contact mandatory before any future payment.",
+      "tags": "[\"vendor:Global Supply Chain Partners\", \"f5a344a1d6\"]",
+      "source": "run:f5a344a1d6",
+      "created_at": "2026-12-01T05:20:48+00:00",
+      "updated_at": "2026-12-01T05:20:48+00:00"
+    },
+    {
+      "id": "343ae8badb3f",
+      "bank_id": "firm",
+      "content": "Global Supply Chain Partners INV-1005 (invoice_1005.json): rejected. The invoice has a blocking validation error (exceeds_stock: 8 GadgetX billed vs only 5 in inventory per system of record), which per policy requires rejection so the vendor can re-issue a corrected invoice. This is compounded by a remit add",
+      "tags": "[\"vendor:Global Supply Chain Partners\", \"rejected\", \"analyst_landmark_remit_address\", \"exceeds_stock\", \"remit_address_changed\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:20:56+00:00",
+      "updated_at": "2026-12-01T05:20:56+00:00"
+    },
+    {
+      "id": "faa6aeb2224a",
+      "bank_id": "validator",
+      "content": "First invoice (INV-1006) for Acme Industrial Supplies processed with no issues.",
+      "tags": "[\"vendor:Acme Industrial Supplies\", \"5bc5b77e5c\"]",
+      "source": "run:5bc5b77e5c",
+      "created_at": "2026-12-01T05:21:19+00:00",
+      "updated_at": "2026-12-01T05:21:19+00:00"
+    },
+    {
+      "id": "d6c7f6ca4696",
+      "bank_id": "firm",
+      "content": "Acme Industrial Supplies INV-1006 (invoice_1006.csv): approved, paid $2,750.00. Clean first invoice from approved vendor Acme Industrial Supplies for $2,750 (catalog pricing on 5x WidgetA + 3x WidgetB, quantities under stock). No address printed on invoice (master has none, so no change per policy), zero fraud signals,",
+      "tags": "[\"vendor:Acme Industrial Supplies\", \"approved\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:21:32+00:00",
+      "updated_at": "2026-12-01T05:21:32+00:00"
+    },
+    {
+      "id": "31c5d989eb83",
+      "bank_id": "validator",
+      "content": "MegaWidgets Corp first invoice (INV-1007) had printed total error (15525 vs actual 15635) and exceeded stock on WidgetA/B despite catalog prices.",
+      "tags": "[\"vendor:MegaWidgets Corp\", \"5a2a285cb7\"]",
+      "source": "run:5a2a285cb7",
+      "created_at": "2026-12-01T05:22:31+00:00",
+      "updated_at": "2026-12-01T05:22:31+00:00"
+    },
+    {
+      "id": "d28b253e08d6",
+      "bank_id": "vp",
+      "content": "MegaWidgets Corp: first invoice rejected for document total misstatement and stock exceeds; blocking errors take precedence over catalog pricing and approved master.",
+      "tags": "[\"vendor:MegaWidgets Corp\", \"5a2a285cb7\"]",
+      "source": "run:5a2a285cb7",
+      "created_at": "2026-12-01T05:22:43+00:00",
+      "updated_at": "2026-12-01T05:22:43+00:00"
+    },
+    {
+      "id": "84622ee4e8c9",
+      "bank_id": "vp",
+      "content": "Total mismatches printed on vendor document (not extraction error) are blocking and require re-issue, consistent with exceeds_stock handling.",
+      "tags": "[\"vendor:MegaWidgets Corp\", \"5a2a285cb7\"]",
+      "source": "run:5a2a285cb7",
+      "created_at": "2026-12-01T05:22:43+00:00",
+      "updated_at": "2026-12-01T05:22:43+00:00"
+    },
+    {
+      "id": "7cdd28ef8dba",
+      "bank_id": "firm",
+      "content": "MegaWidgets Corp INV-1007 (invoice_1007.csv): rejected. Invoice INV-1007 from approved vendor MegaWidgets Corp has multiple blocking validation errors: total_mismatch (lines+tax sum to 15635 but total printed as 15525, off by 110) and exceeds_stock on two lines (WidgetA 20>15, WidgetB 15>10). Pe",
+      "tags": "[\"vendor:MegaWidgets Corp\", \"rejected\", \"analyst_first_invoice_stock_exceed\", \"analyst_printed_total_misstated\", \"exceeds_stock\", \"total_mismatch\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:22:54+00:00",
+      "updated_at": "2026-12-01T05:22:54+00:00"
+    },
+    {
+      "id": "e0381a2e1159",
+      "bank_id": "validator",
+      "content": "NoProd Industries has no approved master entry, no payment history, and uses noproduct.biz",
+      "tags": "[\"vendor:NoProd Industries\", \"ca99697796\"]",
+      "source": "run:ca99697796",
+      "created_at": "2026-12-01T05:23:29+00:00",
+      "updated_at": "2026-12-01T05:23:29+00:00"
+    },
+    {
+      "id": "30ab9758d180",
+      "bank_id": "validator",
+      "content": "SuperGizmo/MegaSprocket not in catalog (confirmed)",
+      "tags": "[\"vendor:NoProd Industries\", \"ca99697796\"]",
+      "source": "run:ca99697796",
+      "created_at": "2026-12-01T05:23:29+00:00",
+      "updated_at": "2026-12-01T05:23:29+00:00"
+    },
+    {
+      "id": "d2abbdbd3af6",
+      "bank_id": "vp",
+      "content": "NoProd Industries matches classic fraud pattern; reject any invoice with unknown items, threshold gaming, and no master entry.",
+      "tags": "[\"vendor:NoProd Industries\", \"ca99697796\"]",
+      "source": "run:ca99697796",
+      "created_at": "2026-12-01T05:23:40+00:00",
+      "updated_at": "2026-12-01T05:23:40+00:00"
+    },
+    {
+      "id": "dfc20a9f9db7",
+      "bank_id": "firm",
+      "content": "NoProd Industries INV-1008 (invoice_1008.txt): rejected. Invoice INV-1008 has two blocking unknown_item errors for non-catalog goods (SuperGizmo, MegaSprocket), which per policy require the vendor to re-issue a corrected invoice. It also hits 4 fraud signals including exact threshold-gaming match",
+      "tags": "[\"vendor:NoProd Industries\", \"rejected\", \"analyst_suspicious_naming\", \"analyst_threshold_gaming_match\", \"fraud_signals\", \"short_payment_window\", \"unknown_item\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:23:48+00:00",
+      "updated_at": "2026-12-01T05:23:48+00:00"
+    },
+    {
+      "id": "0f0e1631d2c8",
+      "bank_id": "validator",
+      "content": "INV-1009: blank vendor + mixed-sign lines + self-contradictory totals on first contact; classic malformed/test invoice.",
+      "tags": "[\"vendor:unknown\", \"1d3829fa4b\"]",
+      "source": "run:1d3829fa4b",
+      "created_at": "2026-12-01T05:26:36+00:00",
+      "updated_at": "2026-12-01T05:26:36+00:00"
+    },
+    {
+      "id": "e146796bd215",
+      "bank_id": "vp",
+      "content": "Negative-total invoices from unknown vendors with mixed signs and math mismatches are unpayable and must be rejected outright per precedent.",
+      "tags": "[\"vendor:unknown\", \"1d3829fa4b\"]",
+      "source": "run:1d3829fa4b",
+      "created_at": "2026-12-01T05:26:47+00:00",
+      "updated_at": "2026-12-01T05:26:47+00:00"
+    },
+    {
+      "id": "057416ada701",
+      "bank_id": "validator",
+      "content": "First invoice includes rush-order premium on WidgetA, explained by line note and consistent with other catalog pricing.",
+      "tags": "[\"vendor:Consolidated Materials Group\", \"2b85967bcb\"]",
+      "source": "run:2b85967bcb",
+      "created_at": "2026-12-01T05:27:31+00:00",
+      "updated_at": "2026-12-01T05:27:31+00:00"
+    },
+    {
+      "id": "54da92a38936",
+      "bank_id": "vp",
+      "content": "Consolidated Materials Group: first invoice approved; rush-order note on line justifies 20% premium (within ~25% normal threshold) with no escalation needed.",
+      "tags": "[\"vendor:Consolidated Materials Group\", \"2b85967bcb\"]",
+      "source": "run:2b85967bcb",
+      "created_at": "2026-12-01T05:27:47+00:00",
+      "updated_at": "2026-12-01T05:27:47+00:00"
+    },
+    {
+      "id": "c9be8be355f3",
+      "bank_id": "firm",
+      "content": "Consolidated Materials Group INV-1010 (invoice_1010.txt): approved, paid $7,185.00. This first invoice INV-1010 from Consolidated Materials Group is for $7,185 (under $10k threshold) with no fraud signals, no remit address (master null, none printed), and full stock compliance. The sole warning (price_above_catalog on 4x W",
+      "tags": "[\"vendor:Consolidated Materials Group\", \"approved\", \"price_above_catalog\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:27:57+00:00",
+      "updated_at": "2026-12-01T05:27:57+00:00"
+    },
+    {
+      "id": "0f67c8e54036",
+      "bank_id": "validator",
+      "content": "First invoice from Summit Manufacturing Co. at catalog prices with no address or other issues.",
+      "tags": "[\"vendor:Summit Manufacturing Co.\", \"89d9963819\"]",
+      "source": "run:89d9963819",
+      "created_at": "2026-12-01T05:28:29+00:00",
+      "updated_at": "2026-12-01T05:28:29+00:00"
+    },
+    {
+      "id": "ac2062b4dbab",
+      "bank_id": "firm",
+      "content": "Summit Manufacturing Co. INV-1011 (invoice_1011.pdf): approved, paid $3,000.00. This $3,000 first invoice (INV-1011) from approved vendor Summit Manufacturing Co. exactly matches catalog pricing on 6x WidgetA and 3x WidgetB, stays under stock limits, and has perfect arithmetic with no findings or fraud signals. No addr",
+      "tags": "[\"vendor:Summit Manufacturing Co.\", \"approved\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:28:44+00:00",
+      "updated_at": "2026-12-01T05:28:44+00:00"
+    },
+    {
+      "id": "dfab1cb0b593",
+      "bank_id": "vp",
+      "content": "Summit Manufacturing Co. duplicate submission of INV-1011 (same PDF) rejected per ledger control; do not pay twice.",
+      "tags": "[\"vendor:Summit Manufacturing Co.\", \"81a7c54318\"]",
+      "source": "run:81a7c54318",
+      "created_at": "2026-12-01T05:29:19+00:00",
+      "updated_at": "2026-12-01T05:29:19+00:00"
+    },
+    {
+      "id": "17da2deb044c",
+      "bank_id": "firm",
+      "content": "Summit Manufacturing Co. INV-1011 (invoice_1011.txt): rejected. This is an exact duplicate (same invoice number, lines, total, and even same PDF source) of INV-1011 that the ledger shows was already approved and paid in full. The duplicate_invoice control is a hard blocking validation error per AP polic",
+      "tags": "[\"vendor:Summit Manufacturing Co.\", \"rejected\", \"duplicate_invoice\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:29:27+00:00",
+      "updated_at": "2026-12-01T05:29:27+00:00"
+    },
+    {
+      "id": "d456d17f36bc",
+      "bank_id": "validator",
+      "content": "QuickShip Distributors first invoice INV-1012: $9975 (catalog pricing, under threshold), no address, alias FastShip Ltd. matches master.",
+      "tags": "[\"vendor:QuickShip Distributors (formerly FastShip Ltd.)\", \"da404aeb3a\"]",
+      "source": "run:da404aeb3a",
+      "created_at": "2026-12-01T05:30:21+00:00",
+      "updated_at": "2026-12-01T05:30:21+00:00"
+    },
+    {
+      "id": "8aeef79ef031",
+      "bank_id": "validator",
+      "content": "Document uses stylistic 'O' for zero (e.g. 2O26, 3,500.O0) and misspells 'Distributers'/'Payble'; not indicative of alteration on this run.",
+      "tags": "[\"vendor:QuickShip Distributors (formerly FastShip Ltd.)\", \"da404aeb3a\"]",
+      "source": "run:da404aeb3a",
+      "created_at": "2026-12-01T05:30:21+00:00",
+      "updated_at": "2026-12-01T05:30:21+00:00"
+    },
+    {
+      "id": "cffa8d862507",
+      "bank_id": "vp",
+      "content": "QuickShip Distributors first invoice at 99.75% of $10k threshold with Net 30 triggers escalation despite clean lines and alias match; smaller first invoices without this proximity were approved.",
+      "tags": "[\"vendor:QuickShip Distributors (formerly FastShip Ltd.)\", \"da404aeb3a\"]",
+      "source": "run:da404aeb3a",
+      "created_at": "2026-12-01T05:30:39+00:00",
+      "updated_at": "2026-12-01T05:30:39+00:00"
+    },
+    {
+      "id": "9d10427b224c",
+      "bank_id": "firm",
+      "content": "QuickShip Distributors INV-1012 (invoice_1012.pdf): escalated. This $9,975 first invoice from master-approved QuickShip Distributors (alias FastShip Ltd.) has clean catalog pricing, exact arithmetic, stock-compliant quantities, no address change, and no extraction errors. However, it precisely matches ",
+      "tags": "[\"vendor:QuickShip Distributors\", \"escalated\", \"analyst_threshold_gaming_first_invoice\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:30:56+00:00",
+      "updated_at": "2026-12-01T05:30:56+00:00"
+    },
+    {
+      "id": "e47446e02784",
+      "bank_id": "validator",
+      "content": "Stylistic O/zero and spelling variants ('Distributers', 'Payble') consistent; not tampering indicator per memory.",
+      "tags": "[\"vendor:QuickShip Distributers (formerly FastShip Ltd.)\", \"3eb6f7c652\"]",
+      "source": "run:3eb6f7c652",
+      "created_at": "2026-12-01T05:31:43+00:00",
+      "updated_at": "2026-12-01T05:31:43+00:00"
+    },
+    {
+      "id": "d34cc3a07169",
+      "bank_id": "vp",
+      "content": "Resubmissions of escalated threshold-gaming invoices flagged as duplicate_invoice (even with $0 paid on original) are rejected per ledger control; vendor must correct and resubmit.",
+      "tags": "[\"vendor:QuickShip Distributers (formerly FastShip Ltd.)\", \"3eb6f7c652\"]",
+      "source": "run:3eb6f7c652",
+      "created_at": "2026-12-01T05:32:01+00:00",
+      "updated_at": "2026-12-01T05:32:01+00:00"
+    },
+    {
+      "id": "3cc2a6bc44fa",
+      "bank_id": "firm",
+      "content": "QuickShip Distributors INV-1012 (invoice_1012.txt): rejected. This is a resubmission of INV-1012, which carries a blocking duplicate_invoice error referencing the prior escalated version (paid $0). Per standing AP policy, any blocking validation error requires rejection so the vendor can re-issue a co",
+      "tags": "[\"vendor:QuickShip Distributors\", \"rejected\", \"duplicate_invoice\", \"fraud_signals\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:32:12+00:00",
+      "updated_at": "2026-12-01T05:32:12+00:00"
+    },
+    {
+      "id": "3451d0bebce8",
+      "bank_id": "validator",
+      "content": "Atlas Industrial Supply first invoice (INV-1013) had total_mismatch, multi-line SKU splitting with mixed notes/pricing, exceeds_stock on all items, and charged_for_free_goods despite policy.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"e26e7ae1d4\"]",
+      "source": "run:e26e7ae1d4",
+      "created_at": "2026-12-01T05:33:38+00:00",
+      "updated_at": "2026-12-01T05:33:38+00:00"
+    },
+    {
+      "id": "5927b0a2eeb7",
+      "bank_id": "vp",
+      "content": "Atlas Industrial Supply: first invoice rejected for exceeds_stock on all items, total_mismatch, charged_for_free_goods (samples/replacements), and unusual splitting despite address match.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"e26e7ae1d4\"]",
+      "source": "run:e26e7ae1d4",
+      "created_at": "2026-12-01T05:33:54+00:00",
+      "updated_at": "2026-12-01T05:33:54+00:00"
+    },
+    {
+      "id": "11b9e0bba63e",
+      "bank_id": "vp",
+      "content": "Blocking validation errors (exceeds_stock, total_mismatch) require rejection for corrected re-issue regardless of other clean factors like vendor approval or remit match.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"e26e7ae1d4\"]",
+      "source": "run:e26e7ae1d4",
+      "created_at": "2026-12-01T05:33:54+00:00",
+      "updated_at": "2026-12-01T05:33:54+00:00"
+    },
+    {
+      "id": "0f07a27de2a4",
+      "bank_id": "firm",
+      "content": "Atlas Industrial Supply INV-1013 (invoice_1013.json): rejected. INV-1013 from Atlas Industrial Supply contains multiple blocking validation errors (total_mismatch of $50, exceeds_stock on WidgetA/B/GadgetX across split lines) plus charges for samples/replacements that are free per standing directives. T",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"rejected\", \"analyst_unusual_line_item_splitting\", \"charged_for_free_goods\", \"exceeds_stock\", \"total_mismatch\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:34:04+00:00",
+      "updated_at": "2026-12-01T05:34:04+00:00"
+    },
+    {
+      "id": "94d4a87b81c7",
+      "bank_id": "validator",
+      "content": "Atlas Industrial Supply has now resubmitted the identical INV-1013 without fixing total_mismatch, exceeds_stock, charged_for_free_goods or line splitting.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"52d76cd34e\"]",
+      "source": "run:52d76cd34e",
+      "created_at": "2026-12-01T05:35:45+00:00",
+      "updated_at": "2026-12-01T05:35:45+00:00"
+    },
+    {
+      "id": "2925da8cd277",
+      "bank_id": "vp",
+      "content": "Atlas Industrial Supply: repeated uncorrected resubmissions of invoices with total_mismatch, exceeds_stock, and charged_for_free_goods must be rejected per policy and precedent.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"52d76cd34e\"]",
+      "source": "run:52d76cd34e",
+      "created_at": "2026-12-01T05:35:55+00:00",
+      "updated_at": "2026-12-01T05:35:55+00:00"
+    },
+    {
+      "id": "15b650a32566",
+      "bank_id": "vp",
+      "content": "Uncorrected duplicate resubmissions add 'analyst_resubmitted_uncorrected_invoice' finding and do not override blocking errors or prior rejection.",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"52d76cd34e\"]",
+      "source": "run:52d76cd34e",
+      "created_at": "2026-12-01T05:35:55+00:00",
+      "updated_at": "2026-12-01T05:35:55+00:00"
+    },
+    {
+      "id": "e6d19dbd0775",
+      "bank_id": "firm",
+      "content": "Atlas Industrial Supply INV-1013 (invoice_1013.pdf): rejected. This is an uncorrected duplicate resubmission of previously rejected INV-1013 from Atlas Industrial Supply. Multiple blocking validation errors present: total_mismatch ($50 off), exceeds_stock on all SKUs (WidgetA 22>15, WidgetB 18>10, Gadg",
+      "tags": "[\"vendor:Atlas Industrial Supply\", \"rejected\", \"analyst_resubmitted_uncorrected_invoice\", \"charged_for_free_goods\", \"duplicate_invoice\", \"exceeds_stock\", \"total_mismatch\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:36:02+00:00",
+      "updated_at": "2026-12-01T05:36:02+00:00"
+    },
+    {
+      "id": "5f4b9297f7c5",
+      "bank_id": "validator",
+      "content": "TechParts International first invoice (INV-1014) used below-catalog pricing on WidgetA/B with no line notes or explanation.",
+      "tags": "[\"vendor:TechParts International\", \"8c97901578\"]",
+      "source": "run:8c97901578",
+      "created_at": "2026-12-01T05:36:33+00:00",
+      "updated_at": "2026-12-01T05:36:33+00:00"
+    },
+    {
+      "id": "8decd5a873ef",
+      "bank_id": "vp",
+      "content": "TechParts International: first invoice showed ~10% below-catalog pricing on WidgetA/B with no discount note; still low risk given stock compliance and clean math.",
+      "tags": "[\"vendor:TechParts International\", \"8c97901578\"]",
+      "source": "run:8c97901578",
+      "created_at": "2026-12-01T05:36:46+00:00",
+      "updated_at": "2026-12-01T05:36:46+00:00"
+    },
+    {
+      "id": "35401613b106",
+      "bank_id": "firm",
+      "content": "TechParts International INV-1014 (invoice_1014.xml): escalated. First invoice from approved vendor TechParts International totals 4,125 EUR (~4,455 USD). Below-catalog unit prices (WidgetA 225 vs 250, WidgetB 475 vs 500) lack explanatory notes but quantities stay under stock limits, arithmetic matches e",
+      "tags": "[\"vendor:TechParts International\", \"escalated\", \"foreign_currency\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:37:03+00:00",
+      "updated_at": "2026-12-01T05:37:03+00:00"
+    },
+    {
+      "id": "dec9a08441c6",
+      "bank_id": "validator",
+      "content": "Reliable Components Inc. first invoice INV-1015 clean at catalog prices, no address on file or printed.",
+      "tags": "[\"vendor:Reliable Components Inc.\", \"ab03a5180c\"]",
+      "source": "run:ab03a5180c",
+      "created_at": "2026-12-01T05:37:27+00:00",
+      "updated_at": "2026-12-01T05:37:27+00:00"
+    },
+    {
+      "id": "4df540f0558a",
+      "bank_id": "firm",
+      "content": "Reliable Components Inc. INV-1015 (invoice_1015.csv): approved, paid $6,500.00. Clean first invoice from approved vendor Reliable Components Inc. for $6,500 USD exactly at catalog pricing (10x WidgetA @250, 5x WidgetB @500, 2x GadgetX @750). No findings, no fraud signals, quantities under stock, no address printed (mas",
+      "tags": "[\"vendor:Reliable Components Inc.\", \"approved\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:37:39+00:00",
+      "updated_at": "2026-12-01T05:37:39+00:00"
+    },
+    {
+      "id": "d0fceca7d0a7",
+      "bank_id": "validator",
+      "content": "Widgets Inc. now billing for WidgetC (not in inventory or their prior invoice)",
+      "tags": "[\"vendor:Widgets Inc.\", \"07a71ba03a\"]",
+      "source": "run:07a71ba03a",
+      "created_at": "2026-12-01T05:38:16+00:00",
+      "updated_at": "2026-12-01T05:38:16+00:00"
+    },
+    {
+      "id": "adff20bc4869",
+      "bank_id": "vp",
+      "content": "Widgets Inc. INV-1016: reject on blocking unknown_item error for non-catalog WidgetC even with known vendor, address match, and low value; re-issue required.",
+      "tags": "[\"vendor:Widgets Inc.\", \"07a71ba03a\"]",
+      "source": "run:07a71ba03a",
+      "created_at": "2026-12-01T05:38:34+00:00",
+      "updated_at": "2026-12-01T05:38:34+00:00"
+    },
+    {
+      "id": "21a61d5ab792",
+      "bank_id": "firm",
+      "content": "Widgets Inc. INV-1016 (invoice_1016.json): rejected. INV-1016 contains a blocking validation error (unknown_item for WidgetC, absent from inventory and this vendor's prior history). Per standing AP policy, any blocking validation error requires rejection so the vendor re-issues a corrected in",
+      "tags": "[\"vendor:Widgets Inc.\", \"rejected\", \"analyst_non_catalog_item\", \"unknown_item\"]",
+      "source": "treasury",
+      "created_at": "2026-12-01T05:38:43+00:00",
+      "updated_at": "2026-12-01T05:38:43+00:00"
+    }
+  ],
+  "memory_entities": [
+    {
+      "id": "03ada69d110d",
+      "bank_id": "firm",
+      "name": "Widgets Inc.",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 2, \"paid_total\": 5000.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1016\", \"flags\": [\"analyst_non_catalog_item\", \"unknown_item\"]}",
+      "created_at": "2026-12-01T05:16:10+00:00",
+      "updated_at": "2026-12-01T05:38:43+00:00"
+    },
+    {
+      "id": "f7182747db18",
+      "bank_id": "firm",
+      "name": "Gadgets Co.",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1002\", \"flags\": [\"analyst_unprofessional_document_format\", \"exceeds_stock\", \"short_payment_window\"]}",
+      "created_at": "2026-12-01T05:17:12+00:00",
+      "updated_at": "2026-12-01T05:17:12+00:00"
+    },
+    {
+      "id": "99b03a2dd64e",
+      "bank_id": "firm",
+      "name": "Fraudster LLC",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1003\", \"flags\": [\"fraud_signals\", \"invalid_due_date\", \"unknown_vendor\", \"zero_stock_item\"]}",
+      "created_at": "2026-12-01T05:18:10+00:00",
+      "updated_at": "2026-12-01T05:18:10+00:00"
+    },
+    {
+      "id": "04402c94c277",
+      "bank_id": "firm",
+      "name": "Precision Parts Ltd.",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 2, \"paid_total\": 5940.0, \"last_decision\": \"approved\", \"last_invoice\": \"INV-1004\", \"flags\": [\"revision_of_processed\"]}",
+      "created_at": "2026-12-01T05:18:55+00:00",
+      "updated_at": "2026-12-01T05:19:57+00:00"
+    },
+    {
+      "id": "641d30fa8b21",
+      "bank_id": "firm",
+      "name": "Global Supply Chain Partners",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1005\", \"flags\": [\"analyst_landmark_remit_address\", \"exceeds_stock\", \"remit_address_changed\"]}",
+      "created_at": "2026-12-01T05:20:56+00:00",
+      "updated_at": "2026-12-01T05:20:56+00:00"
+    },
+    {
+      "id": "01a1247eaeee",
+      "bank_id": "firm",
+      "name": "Acme Industrial Supplies",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 2750.0, \"last_decision\": \"approved\", \"last_invoice\": \"INV-1006\", \"flags\": []}",
+      "created_at": "2026-12-01T05:21:32+00:00",
+      "updated_at": "2026-12-01T05:21:32+00:00"
+    },
+    {
+      "id": "082d56006cb1",
+      "bank_id": "firm",
+      "name": "MegaWidgets Corp",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1007\", \"flags\": [\"analyst_first_invoice_stock_exceed\", \"analyst_printed_total_misstated\", \"exceeds_stock\", \"total_mismatch\"]}",
+      "created_at": "2026-12-01T05:22:54+00:00",
+      "updated_at": "2026-12-01T05:22:54+00:00"
+    },
+    {
+      "id": "a15bf70a2312",
+      "bank_id": "firm",
+      "name": "NoProd Industries",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1008\", \"flags\": [\"analyst_suspicious_naming\", \"analyst_threshold_gaming_match\", \"fraud_signals\", \"short_payment_window\", \"unknown_item\", \"unknown_vendor\"]}",
+      "created_at": "2026-12-01T05:23:48+00:00",
+      "updated_at": "2026-12-01T05:23:48+00:00"
+    },
+    {
+      "id": "9bd2390c5726",
+      "bank_id": "firm",
+      "name": "Consolidated Materials Group",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 7185.0, \"last_decision\": \"approved\", \"last_invoice\": \"INV-1010\", \"flags\": [\"price_above_catalog\"]}",
+      "created_at": "2026-12-01T05:27:57+00:00",
+      "updated_at": "2026-12-01T05:27:57+00:00"
+    },
+    {
+      "id": "9e2e5526f522",
+      "bank_id": "firm",
+      "name": "Summit Manufacturing Co.",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 2, \"paid_total\": 3000.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1011\", \"flags\": [\"duplicate_invoice\"]}",
+      "created_at": "2026-12-01T05:28:44+00:00",
+      "updated_at": "2026-12-01T05:29:27+00:00"
+    },
+    {
+      "id": "73adf884fa76",
+      "bank_id": "firm",
+      "name": "QuickShip Distributors",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 2, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1012\", \"flags\": [\"analyst_threshold_gaming_first_invoice\", \"duplicate_invoice\", \"fraud_signals\"]}",
+      "created_at": "2026-12-01T05:30:56+00:00",
+      "updated_at": "2026-12-01T05:32:12+00:00"
+    },
+    {
+      "id": "755483711a17",
+      "bank_id": "firm",
+      "name": "Atlas Industrial Supply",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 2, \"paid_total\": 0.0, \"last_decision\": \"rejected\", \"last_invoice\": \"INV-1013\", \"flags\": [\"analyst_resubmitted_uncorrected_invoice\", \"analyst_unusual_line_item_splitting\", \"charged_for_free_goods\", \"duplicate_invoice\", \"exceeds_stock\", \"total_mismatch\"]}",
+      "created_at": "2026-12-01T05:34:04+00:00",
+      "updated_at": "2026-12-01T05:36:02+00:00"
+    },
+    {
+      "id": "3d7d94698760",
+      "bank_id": "firm",
+      "name": "TechParts International",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 0.0, \"last_decision\": \"escalated\", \"last_invoice\": \"INV-1014\", \"flags\": [\"foreign_currency\"]}",
+      "created_at": "2026-12-01T05:37:03+00:00",
+      "updated_at": "2026-12-01T05:37:03+00:00"
+    },
+    {
+      "id": "33666ec49fbf",
+      "bank_id": "firm",
+      "name": "Reliable Components Inc.",
+      "kind": "vendor",
+      "attributes": "{\"invoice_count\": 1, \"paid_total\": 6500.0, \"last_decision\": \"approved\", \"last_invoice\": \"INV-1015\", \"flags\": []}",
+      "created_at": "2026-12-01T05:37:39+00:00",
+      "updated_at": "2026-12-01T05:37:39+00:00"
+    }
+  ],
+  "memory_mental_models": [
+    {
+      "id": "5a5e372645e2",
+      "bank_id": "firm",
+      "label": "Threshold gaming",
+      "summary": "Invoices priced just under an approval limit, from new vendors, with short terms, are a common fraud pattern.",
+      "applies_when": "amount within 5% below an approval threshold",
+      "created_at": "2026-11-30T23:36:10+00:00",
+      "updated_at": "2026-11-30T23:36:10+00:00"
+    },
+    {
+      "id": "9427840a794c",
+      "bank_id": "vp",
+      "label": "Rush premiums",
+      "summary": "A rush premium up to ~25% is normal for expedited lines if the PO or a note references urgency; above that, ask.",
+      "applies_when": "price_above_catalog on a line noted as rush/expedited",
+      "created_at": "2026-11-30T23:36:10+00:00",
+      "updated_at": "2026-11-30T23:36:10+00:00"
+    }
+  ],
+  "memory_directives": [
+    {
+      "id": "ed29e9a85b70",
+      "bank_id": "firm",
+      "statement": "Invoices billed in a foreign currency need treasury to confirm the FX rate before payment.",
+      "scope": "approval",
+      "created_at": "2026-11-30T23:36:10+00:00",
+      "updated_at": "2026-11-30T23:36:10+00:00"
+    },
+    {
+      "id": "021b1d541a83",
+      "bank_id": "firm",
+      "statement": "Never pay a vendor whose remit address changed until AP has confirmed it by phone with a known contact.",
+      "scope": "fraud",
+      "created_at": "2026-11-30T23:36:10+00:00",
+      "updated_at": "2026-11-30T23:36:10+00:00"
+    },
+    {
+      "id": "3e6a1b34d6ce",
+      "bank_id": "firm",
+      "statement": "Samples and warranty replacements are free of charge under our standard supplier terms.",
+      "scope": "pricing",
+      "created_at": "2026-11-30T23:36:10+00:00",
+      "updated_at": "2026-11-30T23:36:10+00:00"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Slate theme: Tailwind's cool slate grays + an indigo accent. Same values in light and dark. */
+.theme-slate {
+  --palette-gray-50: 248 250 252; --palette-gray-100: 241 245 249; --palette-gray-200: 226 232 240; --palette-gray-300: 203 213 225;
+  --palette-gray-400: 148 163 184; --palette-gray-500: 100 116 139; --palette-gray-600: 71 85 105; --palette-gray-700: 51 65 85;
+  --palette-gray-800: 30 41 59; --palette-gray-900: 15 23 42; --palette-gray-950: 2 6 23;
+  --palette-blue-50: 240 244 255; --palette-blue-100: 219 228 255; --palette-blue-200: 186 200 255; --palette-blue-300: 145 167 255;
+  --palette-blue-400: 116 143 252; --palette-blue-500: 92 124 250; --palette-blue-600: 76 110 245; --palette-blue-700: 66 99 235;
+  --palette-blue-800: 59 91 219; --palette-blue-900: 54 79 199;
+}
+
+@layer base {
+  body { @apply overflow-x-hidden bg-gray-50 text-gray-900 antialiased transition-colors duration-150 dark:bg-gray-950 dark:text-gray-100; }
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  *:hover { scrollbar-color: rgb(var(--palette-gray-300) / .7) transparent; }
+  .dark *:hover { scrollbar-color: rgb(var(--palette-gray-700) / .8) transparent; }
+}
+
+/* Graph paper for the baton canvas. */
+.graph-grid {
+  background-image:
+    linear-gradient(rgba(15,23,42,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.05) 1px, transparent 1px),
+    linear-gradient(rgba(15,23,42,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.09) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+.dark .graph-grid {
+  background-image:
+    linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px),
+    linear-gradient(rgba(148,163,184,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.14) 1px, transparent 1px);
+}
+.edge-flow { stroke-dasharray: 6 5; animation: edge-flow 1.4s linear infinite; }
+@keyframes edge-flow { to { stroke-dashoffset: -22; } }
+@media (prefers-reduced-motion: reduce) { .edge-flow, .animate-baton-pulse, .animate-ping { animation: none !important; } }

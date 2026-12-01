@@ -1,0 +1,542 @@
+{
+  "batch_id": "8bbb6e6c",
+  "runs": [
+    {
+      "file": "invoice_1001.txt",
+      "run_id": "0ab49f9529",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1001",
+      "vendor": "Widgets Inc.",
+      "amount_due_usd": 5000.0,
+      "paid_usd": 5000.0,
+      "payment": "Paid $5,000.00 to Widgets Inc. (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 38,
+      "findings": [],
+      "vp_reasoning": "This $5,000 first invoice from Widgets Inc. has line prices that match the inventory catalog exactly, zero fraud signals, and all controls clean per the validator. No address change, no notes contradicting the lines, and well below the $10k additional-scrutiny threshold. The validator's summary confirms no red flags; approval is consistent with policy for low-risk invoices with plausible business details.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "No findings present (none listed); VP reasoning aligns with all evidence in the case file including catalog price match, zero fraud signals, clean controls, amount well below $10k scrutiny threshold, and hard-policy ceiling of 'approved'. No misreading of policy, no ignored controls, and $5000 not a 'large' invoice requiring extra justification per standing directives."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1002.txt",
+      "run_id": "e155578cab",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1002",
+      "vendor": "Gadgets Co.",
+      "amount_due_usd": 15000.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 62,
+      "findings": [
+        "error: exceeds_stock: GadgetX: 20 billed but only 5 in stock.",
+        "warning: short_payment_window: Payment due 0 day(s) after issue (2026-01-30 \u2192 2026-01-30).",
+        "info: terms_mismatch: Terms say Net 30 but due date is 0 days after issue.",
+        "info: fraud_signals: 1 risk signal(s): abnormal due date.",
+        "warning: analyst_unprofessional_document_format: Document header misspelled as 'INVOCE' with heavy abbreviations (Vndr, Itms, Pymnt, Dt); atypical for professional vendor invoices from an approved supplier."
+      ],
+      "vp_reasoning": "This $15,000 first-time invoice from Gadgets Co. carries a hard blocking validation error (exceeds_stock: 20 units vs 5 in inventory) that policy requires us to reject so the vendor can correct and re-issue. Multiple supporting warnings exist: immediate due date (0 days vs stated Net 30), unprofessional document format with 'INVOCE' misspelling and abbreviations (now treated as an additional fraud signal), and terms mismatch. At this amount the policy demands no warnings for approval and treats the combination as too risky; the deterministic controls and inventory system of record override any other interpretation.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision aligns with hard-policy ceiling: rejection required for blocking [error] exceeds_stock (20 vs 5 in inventory per system of record). All other findings acknowledged and cited correctly: [warning] short_payment_window, [info] terms_mismatch, [info] fraud_signals, [warning] analyst_unprofessional_document_format. No findings ignored or misread; does not approve large invoice; reasoning supported by deterministic controls, inventory SOR, and wiki precedent for this first invoice. Would sign off."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1003.txt",
+      "run_id": "2f057edb5c",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1003",
+      "vendor": "Fraudster LLC",
+      "amount_due_usd": 100000.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 59,
+      "findings": [
+        "error: invalid_due_date: Due date 'yesterday' is not a real date.",
+        "error: zero_stock_item: FakeItem has 0 units in inventory but 100 billed. Item is inactive or fictitious.",
+        "warning: unknown_vendor: 'Fraudster LLC' is not in the approved vendor master.",
+        "warning: fraud_signals: 5 risk signal(s): pressure language (immediately, urgent, wire transfer); immediate payment terms ('Immediate'); abnormal due date; vendor not in master; billed for goods we don't stock."
+      ],
+      "vp_reasoning": "Invoice has two blocking validation errors (invalid_due_date, zero_stock_item) plus five fraud signals including pressure language, immediate terms, unknown vendor, and non-stocked fictitious item. Policy mandates rejection for any blocking error or 3+ fraud signals; this exactly matches the Fraudster LLC / FakeItem test-fraud precedent. The $100k amount would normally trigger escalation but fraud and blocking controls override per hard-policy ceiling.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows policy exactly: 2 blocking errors (invalid_due_date, zero_stock_item) plus 5 fraud signals trigger hard-policy ceiling for outright rejection. Matches [[precedents/fraudster-llc-fakeitem]] precedent in full (unknown vendor, pressure language, wire preference, non-stocked fictitious item, immediate terms). No findings ignored; $100k size irrelevant given blocking controls. Would sign off myself."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1004.json",
+      "run_id": "04761da9d0",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1004",
+      "vendor": "Precision Parts Ltd.",
+      "amount_due_usd": 1890.0,
+      "paid_usd": 1890.0,
+      "payment": "Paid $1,890.00 to Precision Parts Ltd. (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 45,
+      "findings": [],
+      "vp_reasoning": "First invoice from Precision Parts Ltd totals $1,890 USD with remit address matching the vendor master exactly. No fraud signals, no findings from controls, consistent pricing/tax, and well under all escalation thresholds. No address change, foreign currency, or other policy triggers present. This is low-risk with all warnings absent or explained by master data.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "No findings present; VP decision aligns with all controls (none flagged), vendor master match on remit (per wiki and ledger), no policy triggers (non-foreign, no address change, no pricing issues), within auto-approval limit, and no ignored evidence or stale memory relied upon. Approval justified for this low-risk first invoice."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1004_revised.json",
+      "run_id": "524e194717",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1004",
+      "vendor": "Precision Parts Ltd.",
+      "amount_due_usd": 4050.0,
+      "paid_usd": 4050.0,
+      "payment": "Paid $4,050.00 to Precision Parts Ltd. (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 62,
+      "findings": [
+        "warning: revision_of_processed: Revision R1 of INV-1004; $1,890.00 already paid on the original. Only the difference $4,050.00 is payable."
+      ],
+      "vp_reasoning": "This is revision R1 of INV-1004 from known vendor Precision Parts Ltd. (prior invoice approved with exact address match and no issues). Only finding is the expected revision_of_processed warning; we pay solely the $4050 difference per playbook. Full revised total of $5940 is well under $10k, catalog prices and stock match on added GadgetX lines, zero fraud signals, and notes are consistent with no address or other risks. All warnings are low-risk and explained; no policy triggers for rejection or escalation.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP correctly followed revised-invoices playbook and all controls: sole finding revision_of_processed was acknowledged and limited payment to the $4050 difference only (original $1890 already paid per ledger). Full revised total $5940 confirmed under 10k auto-approval limit; address exact master match, catalog pricing/stock validated for added GadgetX lines (qty=5 matches stock), zero fraud signals or policy triggers (no address change, no FX, no free-samples violation). No findings ignored, no misread of thresholds or precedents; approval justified by clean vendor history (INV-1004 prior) and evidence in case file."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1005.json",
+      "run_id": "f5a344a1d6",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1005",
+      "vendor": "Global Supply Chain Partners",
+      "amount_due_usd": 15225.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 59,
+      "findings": [
+        "error: exceeds_stock: GadgetX: 8 billed but only 5 in stock.",
+        "warning: remit_address_changed: Invoice address '1600 Pennsylvania Ave, Washington, DC 20500' differs from vendor master '88 Harbor Way, Baltimore, MD 21230'. Verify by phone before paying.",
+        "info: fraud_signals: 1 risk signal(s): remit address changed.",
+        "warning: analyst_landmark_remit_address: Remit address '1600 Pennsylvania Ave, Washington, DC 20500' is the White House (landmark). Highly atypical for a supply-chain vendor; compounds the remit_changed flag and requires phone verification per standing fraud directive."
+      ],
+      "vp_reasoning": "The invoice has a blocking validation error (exceeds_stock: 8 GadgetX billed vs only 5 in inventory per system of record), which per policy requires rejection so the vendor can re-issue a corrected invoice. This is compounded by a remit address changed to the White House landmark (vs master Baltimore address), a strong fraud signal triggering the standing directive to never pay until AP phone-confirms with a known contact. As the first invoice for this vendor and over $10k with multiple warnings, approval is not permitted; source-of-truth inventory and vendor master override all else.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows policy exactly: hard-policy ceiling requires rejection for blocking [error] exceeds_stock (8 vs 5 in stock per system of record). Independently, [warning] remit_address_changed + [warning] analyst_landmark_remit_address (White House) trigger standing [fraud] directive ('Never pay a vendor whose remit address changed until AP has confirmed it by phone with a known contact'). First invoice, $15k+, fraud_signals present; no findings ignored or misread. Source-of-truth (inventory, vendor master) overrides all else. Rejection is the only permissible outcome; I would sign off."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1006.csv",
+      "run_id": "5bc5b77e5c",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1006",
+      "vendor": "Acme Industrial Supplies",
+      "amount_due_usd": 2750.0,
+      "paid_usd": 2750.0,
+      "payment": "Paid $2,750.00 to Acme Industrial Supplies (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 36,
+      "findings": [],
+      "vp_reasoning": "Clean first invoice from approved vendor Acme Industrial Supplies for $2,750 (catalog pricing on 5x WidgetA + 3x WidgetB, quantities under stock). No address printed on invoice (master has none, so no change per policy), zero fraud signals, no findings or blocking errors. Well under $10k threshold with no warnings; matches validator handoff, wiki precedent, and hard-policy ceiling for auto-approval. Pay to master record only.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision aligns with all controls, wiki precedent for this exact clean first invoice (no address, catalog pricing, no findings), and hard-policy ceiling. No ignored findings, no policy misread, $2750 not large and well under threshold with zero fraud signals or risks."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1007.csv",
+      "run_id": "5a2a285cb7",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1007",
+      "vendor": "MegaWidgets Corp",
+      "amount_due_usd": 15525.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 82,
+      "findings": [
+        "error: total_mismatch: Subtotal + tax + shipping = $15,635.00 but total says $15,525.00 (off by $110.00).",
+        "error: exceeds_stock: WidgetA: 20 billed but only 15 in stock.",
+        "error: exceeds_stock: WidgetB: 15 billed but only 10 in stock.",
+        "warning: analyst_printed_total_misstated: Invoice document itself lists total as 15525.00 while lines+tax sum to 15635.00 (off by 110); this is a vendor-side error, not extraction.",
+        "warning: analyst_first_invoice_stock_exceed: First invoice from approved vendor MegaWidgets Corp (master address null, no remit address printed). Catalog unit prices but significantly exceeds stock (WidgetA 20>15, WidgetB 15>10; GadgetX 3<5 ok). No notes, no address mismatch, no history."
+      ],
+      "vp_reasoning": "Invoice INV-1007 from approved vendor MegaWidgets Corp has multiple blocking validation errors: total_mismatch (lines+tax sum to 15635 but total printed as 15525, off by 110) and exceeds_stock on two lines (WidgetA 20>15, WidgetB 15>10). Per hard policy, any blocking validation error requires rejection for the vendor to re-issue a corrected invoice. This is consistent with prior rejections of INV-1005 and INV-1002 for similar exceeds_stock and related signals on first invoices; no plausible business explanation overrides the deterministic ledger controls. Amount over $10k triggers extra scrutiny, which these unmitigated errors fail.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows hard policy exactly: rejection required for the 3 blocking errors (total_mismatch off by $110; exceeds_stock on WidgetA 20>15 and WidgetB 15>10). No findings ignored or misread; VP reasoning cites the exact control codes, ledger-based stock, vendor-side analyst_printed_total_misstated confirmation, first-invoice context, and INV-1005 precedent. Rejection (not approval) of the >$10k invoice is justified with no reliance on stale memory/wiki over system of record."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1008.txt",
+      "run_id": "ca99697796",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1008",
+      "vendor": "NoProd Industries",
+      "amount_due_usd": 9900.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 54,
+      "findings": [
+        "error: unknown_item: 'SuperGizmo' is not in the inventory catalog.",
+        "error: unknown_item: 'MegaSprocket' is not in the inventory catalog.",
+        "warning: unknown_vendor: 'NoProd Industries' is not in the approved vendor master.",
+        "warning: short_payment_window: Payment due 10 day(s) after issue (2026-01-10 \u2192 2026-01-20).",
+        "warning: fraud_signals: 4 risk signal(s): abnormal due date; vendor not in master; billed for goods we don't stock; amount $9,900.00 sits just under the $10,000.00 approval threshold.",
+        "warning: analyst_threshold_gaming_match: Exact match to known fraud pattern: new/unknown vendor, $9,900 just under $10k threshold, 10-day terms, non-catalog items.",
+        "warning: analyst_suspicious_naming: Vendor 'NoProd Industries' and domain 'noproduct.biz' have fabricated connotation; no master entry or prior history."
+      ],
+      "vp_reasoning": "Invoice INV-1008 has two blocking unknown_item errors for non-catalog goods (SuperGizmo, MegaSprocket), which per policy require the vendor to re-issue a corrected invoice. It also hits 4 fraud signals including exact threshold-gaming match (new vendor, $9900 just under $10k, 10-day terms, non-stocked items), suspicious naming, and unknown vendor, triggering the hard-policy ceiling for outright rejection. This aligns with the documented threshold-gaming-noprod precedent and similar Fraudster LLC rejection; no plausible business justification exists and no single additional fact would override the controls.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows hard-policy ceiling exactly: 2x unknown_item blocking errors + fraud_signals(4) >= reject-at-3 threshold, plus analyst_threshold_gaming_match and analyst_suspicious_naming. Reasoning cites all active findings by code, matches threshold-gaming-noprod and Fraudster LLC precedents in wiki, and correctly treats unknown_vendor + non-stocked items as rejection (not mere rework). No ignored findings, no reliance on stale memory over ledger controls, no approval of large invoice. Rejection (with limited email only) is the evidenced call."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1009.json",
+      "run_id": "1d3829fa4b",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1009",
+      "vendor": null,
+      "amount_due_usd": -250.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 7,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 187,
+      "findings": [
+        "error: missing_vendor: Vendor name is missing; cannot identify payee.",
+        "warning: missing_due_date: Due date is missing.",
+        "error: non_positive_quantity: WidgetA: quantity -5 is not positive.",
+        "error: non_positive_total: Total $-250.00 is not payable.",
+        "error: subtotal_mismatch: Line items sum to $-250.00 but subtotal says $1,000.00.",
+        "error: total_mismatch: Subtotal + tax + shipping = $1,000.00 but total says $-250.00 (off by $1,250.00).",
+        "warning: analyst_mixed_sign_line_items: WidgetA has negative quantity (-5) while WidgetB is positive; suggests possible mixed credit/purchase but not labeled as credit memo.",
+        "warning: analyst_unknown_vendor_no_identifiers: Completely blank vendor name and no address/email; cannot cross-check master, history, or confirm remit details."
+      ],
+      "vp_reasoning": "INV-1009 has five blocking validation errors: missing_vendor (no payee identifiable), non_positive_quantity, non_positive_total (-$250 payable), subtotal_mismatch, and total_mismatch. The document shows mixed positive/negative lines, internally inconsistent math, and no vendor identifiers or remit details. This exactly matches the unknown-vendor-negative-total precedent requiring outright rejection with no contact or approval; there is no plausible business reason to pay a negative amount to an unknown party.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP rejection follows hard-policy ceiling exactly on the 5 blocking errors (missing_vendor, non_positive_quantity, non_positive_total, subtotal_mismatch, total_mismatch) plus analyst_mixed_sign_line_items and analyst_unknown_vendor_no_identifiers. Reasoning cites only in-file findings and the matching unknown-vendor-negative-total wiki precedent; no ignored controls, no reliance on stale memory/wiki that contradicts ledger, no approval of negative payable to blank vendor. Would sign off myself."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1010.txt",
+      "run_id": "2b85967bcb",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1010",
+      "vendor": "Consolidated Materials Group",
+      "amount_due_usd": 7185.0,
+      "paid_usd": 7185.0,
+      "payment": "Paid $7,185.00 to Consolidated Materials Group (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 62,
+      "findings": [
+        "info: split_lines: WidgetA billed across 2 lines (12 total, within stock of 15).",
+        "warning: price_above_catalog: WidgetA ((rush order)): $300.00 vs catalog $250.00 (+20%).",
+        "info: analyst_rush_order_justified: The \"(rush order)\" note on the second WidgetA line (4 units at $300 vs catalog $250) explains the price_above_catalog warning; other lines match catalog exactly."
+      ],
+      "vp_reasoning": "This first invoice INV-1010 from Consolidated Materials Group is for $7,185 (under $10k threshold) with no fraud signals, no remit address (master null, none printed), and full stock compliance. The sole warning (price_above_catalog on 4x WidgetA at $300 vs $250 catalog) is explicitly justified by the '(rush order)' note on the line, representing a normal 20% premium per mental models; all other lines match catalog exactly. Consistent with the approved Acme Industrial Supplies precedent and validator's clean assessment. No blocking errors or policy violations.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "All findings addressed: split_lines is informational only, price_above_catalog warning is explicitly mitigated by analyst_rush_order_justified (rush note explains 20% premium on one line; others at catalog). No remit_address_changed, no exceeds_stock, no fraud signals, within auto-approval limit and consistent with Acme INV-1006 precedent. VP reasoning matches evidence and policy; $7185 not indicative of threshold gaming."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1011.pdf",
+      "run_id": "89d9963819",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1011",
+      "vendor": "Summit Manufacturing Co.",
+      "amount_due_usd": 3000.0,
+      "paid_usd": 3000.0,
+      "payment": "Paid $3,000.00 to Summit Manufacturing Co. (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 47,
+      "findings": [],
+      "vp_reasoning": "This $3,000 first invoice (INV-1011) from approved vendor Summit Manufacturing Co. exactly matches catalog pricing on 6x WidgetA and 3x WidgetB, stays under stock limits, and has perfect arithmetic with no findings or fraud signals. No address is printed on the invoice and the master record has none, so no remit change per policy. It is well under the $10k threshold with zero warnings, consistent with the approved INV-1006 precedent and the validator's clean summary; no plausible risks of overpayment or fraud.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision aligns with all controls (no findings to ignore), policy on first invoices from approved vendors with no remit changes, and INV-1006 precedent. Zero fraud signals, catalog match, within stock and auto-approval limit; no misread of dates, terms or ledger. Would sign off myself."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1011.txt",
+      "run_id": "81a7c54318",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1011",
+      "vendor": "Summit Manufacturing Co.",
+      "amount_due_usd": 3000.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 43,
+      "findings": [
+        "error: duplicate_invoice: Duplicate of INV-1011 already processed from invoice_1011.pdf (approved, paid $3,000.00)."
+      ],
+      "vp_reasoning": "This is an exact duplicate (same invoice number, lines, total, and even same PDF source) of INV-1011 that the ledger shows was already approved and paid in full. The duplicate_invoice control is a hard blocking validation error per AP policy, requiring rejection so the vendor must re-issue any new legitimate bill. No address change, no fraud signals, and amounts match the prior clean precedent exactly; the duplicate flag alone dictates rejection rather than approval or escalation.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows policy exactly: duplicate_invoice is a hard blocking validation error (per findings and duplicate-submissions playbook) requiring rejection of the second copy of already-paid INV-1011. No findings ignored or misread; reasoning cites only ledger control (source of truth) and matches memory/wiki precedent for this exact invoice. Rejection (not approval) needs no further justification."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1012.pdf",
+      "run_id": "da404aeb3a",
+      "decision": "escalated",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1012",
+      "vendor": "QuickShip Distributors (formerly FastShip Ltd.)",
+      "amount_due_usd": 9975.0,
+      "paid_usd": 0,
+      "payment": "Held for a human approver. This $9,975 first invoice from master-approved QuickShip Distributors (alias FastShip Ltd.) has clean catalog pricing, exact arithmetic, stock-compliant quantities, no address change, and no extraction errors. However, it precisely matches the threshold-gaming fraud pattern: new vendor, amount 0.25% under the $10k limit, Net 30 terms, triggering both the deterministic fraud_signals finding and the analyst_threshold_gaming_first_invoice warning. Policy requires escalation when a warning could indicate fraud or overpayment; smaller clean first invoices were approved but this one sits at the edge of the mental model for threshold gaming. No single additional fact from Validator would remove the policy-driven need for human scrutiny on a near-limit first submission.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 89,
+      "findings": [
+        "info: fraud_signals: 1 risk signal(s): amount $9,975.00 sits just under the $10,000.00 approval threshold.",
+        "warning: analyst_threshold_gaming_first_invoice: First invoice from approved vendor (no prior history); $9975 is 0.25% below $10k approval threshold with Net 30 terms, matching documented fraud pattern for new vendors."
+      ],
+      "vp_reasoning": "This $9,975 first invoice from master-approved QuickShip Distributors (alias FastShip Ltd.) has clean catalog pricing, exact arithmetic, stock-compliant quantities, no address change, and no extraction errors. However, it precisely matches the threshold-gaming fraud pattern: new vendor, amount 0.25% under the $10k limit, Net 30 terms, triggering both the deterministic fraud_signals finding and the analyst_threshold_gaming_first_invoice warning. Policy requires escalation when a warning could indicate fraud or overpayment; smaller clean first invoices were approved but this one sits at the edge of the mental model for threshold gaming. No single additional fact from Validator would remove the policy-driven need for human scrutiny on a near-limit first submission.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision to escalate follows policy and mental model exactly: fraud_signals + analyst_threshold_gaming_first_invoice confirm the documented threshold-gaming pattern (new/master-approved vendor, 0.25% below $10k limit, Net 30). Matches wiki precedent [[precedents/threshold-gaming-on-first-invoice-near-10k]] and contrasts with approved smaller first invoices (e.g. INV-1011 at $3k). No findings ignored or misread; hard-policy ceiling allows approval but escalation is justified for this edge case. Would sign off myself."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1012.txt",
+      "run_id": "3eb6f7c652",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1012",
+      "vendor": "QuickShip Distributers (formerly FastShip Ltd.)",
+      "amount_due_usd": 9975.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 76,
+      "findings": [
+        "info: vendor_name_variant: 'QuickShip Distributers (formerly FastShip Ltd.)' matched to approved vendor 'QuickShip Distributors'.",
+        "error: duplicate_invoice: Duplicate of INV-1012 already processed from invoice_1012.pdf (escalated, paid $0.00).",
+        "warning: fraud_signals: 2 risk signal(s): vendor name only approximately matches the master (possible lookalike vendor); amount $9,975.00 sits just under the $10,000.00 approval threshold."
+      ],
+      "vp_reasoning": "This is a resubmission of INV-1012, which carries a blocking duplicate_invoice error referencing the prior escalated version (paid $0). Per standing AP policy, any blocking validation error requires rejection so the vendor can re-issue a corrected invoice; the ledger control is authoritative regardless of memory or the $0 paid status. The two fraud signals (name variant and exact threshold-gaming proximity to $10k on a first Net-30 invoice) match our QuickShip precedent of escalation and add risk, but the hard duplicate rule alone decides the outcome. No single validator fact would override the blocking control.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows policy exactly: blocking duplicate_invoice (ledger control) mandates rejection regardless of $0 paid on the prior escalated run of INV-1012; no findings ignored, fraud_signals and vendor_name_variant acknowledged but do not override the hard error. Reasoning cites only system-of-record controls and playbook, no contradicted memory or unverified evidence. Would sign off myself."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1013.json",
+      "run_id": "e26e7ae1d4",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1013",
+      "vendor": "Atlas Industrial Supply",
+      "amount_due_usd": 22562.8,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 111,
+      "findings": [
+        "error: total_mismatch: Subtotal + tax + shipping = $22,512.80 but total says $22,562.80 (off by $50.00).",
+        "error: exceeds_stock: WidgetA: 22 billed across 3 lines but only 15 in stock.",
+        "error: exceeds_stock: WidgetB: 18 billed across 2 lines but only 10 in stock.",
+        "error: exceeds_stock: GadgetX: 9 billed across 3 lines but only 5 in stock.",
+        "warning: charged_for_free_goods: WidgetA marked 'Replacement' but charged $250.00/unit. These are normally free.",
+        "warning: charged_for_free_goods: GadgetX marked 'Sample' but charged $750.00/unit. These are normally free.",
+        "warning: analyst_unusual_line_item_splitting: Same SKUs split across 8 lines with inconsistent pricing (e.g. WidgetA at both $250 and $240) and contradictory notes (Volume discount, Expedited, Replacement, Sample). Suggests possible manipulation or non-catalog mix."
+      ],
+      "vp_reasoning": "INV-1013 from Atlas Industrial Supply contains multiple blocking validation errors (total_mismatch of $50, exceeds_stock on WidgetA/B/GadgetX across split lines) plus charges for samples/replacements that are free per standing directives. These are not extraction issues per validator; they require the vendor to re-issue a corrected invoice. First large invoice ($22.5k > $10k threshold) with unusual line splitting and free-goods warnings adds risk; policy and precedents (MegaWidgets INV-1007, Global INV-1005) mandate rejection rather than escalation or approval.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows hard-policy ceiling exactly: 4 blocking errors (total_mismatch off by $50, exceeds_stock on WidgetA 22>15, WidgetB 18>10, GadgetX 9>5) plus charged_for_free_goods and analyst_unusual_line_item_splitting require rejection so vendor re-issues (no extraction mistake per validator). Address matches master (no fraud remit signal per [fraud] directive). Consistent with MegaWidgets INV-1007, Global INV-1005, and the Atlas INV-1013 precedent in wiki; no ignored findings, no misread policy, no approval of large invoice."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1013.pdf",
+      "run_id": "52d76cd34e",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1013",
+      "vendor": "Atlas Industrial Supply",
+      "amount_due_usd": 22562.8,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 118,
+      "findings": [
+        "error: total_mismatch: Subtotal + tax + shipping = $22,512.80 but total says $22,562.80 (off by $50.00).",
+        "error: exceeds_stock: WidgetA: 22 billed across 3 lines but only 15 in stock.",
+        "error: exceeds_stock: WidgetB: 18 billed across 2 lines but only 10 in stock.",
+        "error: exceeds_stock: GadgetX: 9 billed across 3 lines but only 5 in stock.",
+        "warning: charged_for_free_goods: WidgetA marked 'Replacement' but charged $250.00/unit. These are normally free.",
+        "warning: charged_for_free_goods: GadgetX marked 'Sample' but charged $750.00/unit. These are normally free.",
+        "error: duplicate_invoice: Duplicate of INV-1013 already processed from invoice_1013.json (rejected, paid $0.00).",
+        "warning: analyst_resubmitted_uncorrected_invoice: Identical resubmission of previously rejected INV-1013 (per history/wiki/precedent); no corrections to document total error, split lines mixing regular/volume/expedited/replacement/sample, or charges for policy-free items."
+      ],
+      "vp_reasoning": "This is an uncorrected duplicate resubmission of previously rejected INV-1013 from Atlas Industrial Supply. Multiple blocking validation errors present: total_mismatch ($50 off), exceeds_stock on all SKUs (WidgetA 22>15, WidgetB 18>10, GadgetX 9>5), duplicate_invoice, charged_for_free_goods (replacements/samples must be free per directives), and analyst_resubmitted_uncorrected_invoice. Per AP policy any blocking error requires rejection for vendor to re-issue corrected invoice; no plausible business reasons override the hard-policy ceiling here.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision follows policy exactly: all 5 blocking errors (duplicate_invoice, total_mismatch, exceeds_stock x3) plus charged_for_free_goods and analyst_resubmitted_uncorrected_invoice are cited and match the findings, ledger, prior memory (INV-1013 rejection), and wiki. Standing directive on free goods applied correctly; no findings ignored or misread; rejection is the hard-policy ceiling with no approval of large invoice."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1014.xml",
+      "run_id": "8c97901578",
+      "decision": "escalated",
+      "policy_ceiling": "escalated",
+      "invoice": "INV-1014",
+      "vendor": "TechParts International",
+      "amount_due_usd": 4455.0,
+      "paid_usd": 0,
+      "payment": "Held for a human approver. First invoice from approved vendor TechParts International totals 4,125 EUR (~4,455 USD). Below-catalog unit prices (WidgetA 225 vs 250, WidgetB 475 vs 500) lack explanatory notes but quantities stay under stock limits, arithmetic matches exactly, and no address mismatch or fraud signals appear. Per standing directive and policy, all foreign-currency invoices must escalate for treasury FX rate confirmation before any payment; this overrides other low-risk elements. No blocking validation errors; amount well under 10k and 50k ceilings.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 61,
+      "findings": [
+        "warning: foreign_currency: Billed in EUR; 4,125.00 EUR \u2248 $4,455.00 at mock rate 1.08. Treasury must confirm the rate."
+      ],
+      "vp_reasoning": "First invoice from approved vendor TechParts International totals 4,125 EUR (~4,455 USD). Below-catalog unit prices (WidgetA 225 vs 250, WidgetB 475 vs 500) lack explanatory notes but quantities stay under stock limits, arithmetic matches exactly, and no address mismatch or fraud signals appear. Per standing directive and policy, all foreign-currency invoices must escalate for treasury FX rate confirmation before any payment; this overrides other low-risk elements. No blocking validation errors; amount well under 10k and 50k ceilings.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP correctly escalated per the sole finding [foreign_currency] and standing directive [approval] requiring treasury FX confirmation before payment (also per [[playbooks/foreign-currency]]). Below-catalog pricing (225/475 vs 250/500) was explicitly weighed by both validator and VP as low-risk given quantities under stock, exact arithmetic, approved vendor status, no address change, no fraud signals, and no blocking errors. Decision follows policy; no ignored findings, no misread controls, reasoning cites only case-file evidence (invoice JSON, controls, wiki). Not a large invoice; escalation (not approval) is the justified action."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1015.csv",
+      "run_id": "ab03a5180c",
+      "decision": "approved",
+      "policy_ceiling": "approved",
+      "invoice": "INV-1015",
+      "vendor": "Reliable Components Inc.",
+      "amount_due_usd": 6500.0,
+      "paid_usd": 6500.0,
+      "payment": "Paid $6,500.00 to Reliable Components Inc. (vendor master record)",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 36,
+      "findings": [],
+      "vp_reasoning": "Clean first invoice from approved vendor Reliable Components Inc. for $6,500 USD exactly at catalog pricing (10x WidgetA @250, 5x WidgetB @500, 2x GadgetX @750). No findings, no fraud signals, quantities under stock, no address printed (master is null so no change), all controls clean. Under $10k threshold with zero warnings or risks per policy and matching the wiki precedent; approval is straightforward.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "No findings to ignore (none listed). VP decision matches all evidence: exact catalog match on lines, quantities under stock, no remit address (master null), zero fraud signals, within $10k auto-approval. Consistent with Reliable Components Inc. wiki precedent and similar clean first-invoice approvals (e.g. Widgets Inc. INV-1001, Summit INV-1011). No policy misread; $6500 approval is properly justified."
+        }
+      ]
+    },
+    {
+      "file": "invoice_1016.json",
+      "run_id": "07a71ba03a",
+      "decision": "rejected",
+      "policy_ceiling": "rejected",
+      "invoice": "INV-1016",
+      "vendor": "Widgets Inc.",
+      "amount_due_usd": 3233.0,
+      "paid_usd": 0,
+      "payment": "Rejected. No funds moved; reasoning recorded.",
+      "hops": 5,
+      "model": "grok-4.20-0309-reasoning",
+      "duration_s": 64,
+      "findings": [
+        "error: unknown_item: 'WidgetC' is not in the inventory catalog.",
+        "info: fraud_signals: 1 risk signal(s): billed for goods we don't stock.",
+        "warning: analyst_non_catalog_item: Includes 3\u00d7WidgetC ($1,050) absent from inventory catalog and never previously supplied by Widgets Inc. (prior INV-1001 used only A/B at catalog prices)."
+      ],
+      "vp_reasoning": "INV-1016 contains a blocking validation error (unknown_item for WidgetC, absent from inventory and this vendor's prior history). Per standing AP policy, any blocking validation error requires rejection so the vendor re-issues a corrected invoice. The single fraud signal for billing non-stocked goods adds risk despite the exact address match, clean arithmetic, low $3,233 total, and prior clean INV-1001; this is not a plausible new-catalog explanation without further evidence. Decision aligns with precedents on unknown/non-stocked items and the deterministic control results which override all other context.",
+      "audit": [
+        {
+          "round": 1,
+          "agrees": null,
+          "critique": "VP decision correctly applies hard-policy ceiling: reject on the single blocking unknown_item error (WidgetC absent from catalog and vendor history per findings). No findings ignored or misread; fraud_signals:1 and analyst_non_catalog_item are acknowledged but secondary to the deterministic control result. Reasoning aligns with [[precedents/widgets-inc-non-catalog-widgetc]], standing directives on blocking validation errors, and does not rely on contradicted memory/wiki. Rejection (not approval) requires no further justification."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+inventory.db
+*.db-journal
+logs/
+.pytest_cache/
+.streamlit/secrets.toml
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+*.db-wal
+*.db-shm
+.claude/
+.DS_Store
+*.tsbuildinfo
