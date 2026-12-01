@@ -4,7 +4,8 @@ Four LLM agents (**Intake → Validator → VP Finance → Internal Audit**, on 
 editable directive graph, orchestrated with **LangGraph**. They talk to each other through notes, remember what they learn
 (per-agent **memory**), and keep a shared **wiki**. Hard guardrails sit between every pass, so no agent can move money on its own say-so.
 
-> The original case brief is in [CASE.md](CASE.md).
+> The original case brief is in [CASE.md](CASE.md). For a two-page overview of the solution (orchestration, Hindsight-style memory, the LLM wiki,
+> security and scalability), read the [solution brief (PDF)](docs/solution-brief.pdf).
 
 ```bash
 # backend
@@ -276,6 +277,7 @@ invoice_agents/
   runs.py  db.py             Run/event log; SQLite inventory, vendors, ledger, audit log
 frontend/                    React + Vite + Tailwind UI
 tests/                       Controls on all 20 invoices, guardrails vs. adversarial agents, memory/wiki rules, API
+docs/solution-brief.pdf      Two-page solution brief (source: docs/solution-brief.html)
 scripts/export_snapshot.py   Exports the live DB to data/run-snapshot/ (SQLite copy + readable JSON/CSV/markdown)
 data/invoices/               The 20 sample invoices
 data/run-snapshot/           Database and readable results from the final run
