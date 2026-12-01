@@ -12,8 +12,8 @@ jobs:
         with: { python-version: "3.13", cache: pip }
       - run: pip install -r requirements.txt pyflakes
       - name: Lint
-        run: pyflakes invoice_agents server.py main.py tests
-      - name: Tests (no network: LLMs are faked)
+        run: pyflakes invoice_agents server.py main.py scripts tests
+      - name: "Tests (no network: LLMs are faked)"
         run: pytest -q
 
   frontend:
