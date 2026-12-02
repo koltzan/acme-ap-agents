@@ -53,10 +53,12 @@
   .steps li::before { content: counter(s); font: 700 10pt/1 Georgia, serif; color: var(--accent); margin-right: 6px; }
   .steps b { font-size: 9pt; }
   .steps span { display: block; margin-top: 3px; }
-  .foot { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 10px; font-size: 7.8pt; color: var(--mute); line-height: 1.5; }
+  .foot { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 10px; font-size: 7.8pt; color: var(--mute); line-height: 1.5; }
   .foot h3 { font: 700 7.5pt/1 "Helvetica Neue", sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); margin: 0 0 6px; }
   .foot ol { margin: 0; padding-left: 16px; }
   .foot li { margin-bottom: 2px; }
+  .p3 td { padding: 4px 10px 4px 0; }
+  .p3 .sec { margin-bottom: 18px; }
   .pg { font-size: 7.5pt; color: var(--mute); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
 </style>
 </head>
@@ -74,12 +76,12 @@
   </header>
 
   <div class="stats">
-    <div class="stat"><div class="v">20</div><div class="l">sample invoices in six formats: text, PDF, JSON, CSV, XML and e-mail</div></div>
-    <div class="stat"><div class="v">7 paid · $30,375</div><div class="l">approved and paid, every one to the vendor master record</div></div>
-    <div class="stat"><div class="v">2 held</div><div class="l">sent to a human: an FX rate, and a first-time vendor near the line</div></div>
-    <div class="stat"><div class="v">11 rejected</div><div class="l">fraud signals, over-stock, broken math and duplicate copies</div></div>
-    <div class="stat"><div class="v">4</div><div class="l">review passes against an independent audit of the documents</div></div>
-    <div class="stat"><div class="v">73</div><div class="l">offline tests; CI runs lint, tests and the UI build</div></div>
+    <div class="stat"><div class="v">$263,429</div><div class="l">billed across 20 sample invoices in six formats</div></div>
+    <div class="stat"><div class="v">$30,375</div><div class="l">paid: 7 clean invoices, each once, to the vendor on file</div></div>
+    <div class="stat"><div class="v">$181,446</div><div class="l">stopped: fraud, billing for stock never received, unknown items</div></div>
+    <div class="stat"><div class="v">$37,428</div><div class="l">not paid twice: duplicate copies and a re-billed revision</div></div>
+    <div class="stat"><div class="v">18 of 20</div><div class="l">decided with no human; 2 held for a person, with reasons</div></div>
+    <div class="stat"><div class="v">~70 s</div><div class="l">per invoice; the whole inbox in 23 minutes, unattended</div></div>
   </div>
 
   <div class="sec">
@@ -208,18 +210,18 @@
 </section>
 
 <!-- ============================== PAGE 3: results and production ============================== -->
-<section class="page">
-  <div class="pg"><span>Acme AP · Solution brief</span><span>Results, security and scale</span></div>
+<section class="page p3">
+  <div class="pg"><span>Acme AP · Solution brief</span><span>Impact, security and scope</span></div>
 
   <div class="sec">
-    <h2><span class="n">06</span>What the agents caught</h2>
+    <h2><span class="n">06</span>Business impact: what the agents caught</h2>
+    <p>Of $263,429 billed, $30,375 was paid; the rest was stopped, de-duplicated or held, each with a written reason. The sample is deliberately adversarial, so that 12% is not a forecast. The claim is that every trap was caught and nothing was paid that a control would refuse.</p>
     <table>
       <tr><th style="width:15%">Invoice</th><th>Trap</th><th style="width:26%">Outcome</th></tr>
       <tr><td>1013</td><td>Each line fits stock, but per SKU it's 22 against 15; total $50 off; a "sample" billed</td><td style="color:var(--no)">Rejected</td></tr>
       <tr><td>1004 R1</td><td>A revision of an invoice that was already paid</td><td style="color:var(--ok)">Paid the $4,050 difference only</td></tr>
       <tr><td>1012</td><td>Renamed, misspelled vendor, $25 under the $10K line</td><td style="color:var(--hold)">Held; payee is the master record</td></tr>
       <tr><td>1011, 1013</td><td>The same invoice sent twice, as a PDF and as text or JSON</td><td style="color:var(--no)">Second copy rejected</td></tr>
-      <tr><td>1005</td><td>Remit address differs from the one on file, plus over-stock</td><td style="color:var(--no)">Rejected</td></tr>
       <tr><td>1003, 1008</td><td>Unknown vendor and items, urgency, threshold gaming</td><td style="color:var(--no)">Rejected</td></tr>
     </table>
   </div>
@@ -237,13 +239,15 @@
   </div>
 
   <div class="sec">
-    <h2><span class="n">08</span>Scalability: today and next</h2>
+    <h2><span class="n">08</span>Scope: what I cut, and the path to production</h2>
     <table>
-      <tr><th style="width:21%">Concern</th><th style="width:38%">Prototype today</th><th>Production path</th></tr>
-      <tr><td>Throughput</td><td>One worker on a bounded queue; returns 429 when full</td><td>N workers, <b>partitioned per vendor</b></td></tr>
-      <tr><td>State</td><td>SQLite (WAL), rollback on any error</td><td>Postgres with migrations and row locks</td></tr>
-      <tr><td>Long runs</td><td>In-flight runs closed cleanly on restart</td><td>LangGraph checkpoints, in-app approvals</td></tr>
-      <tr><td>Cost and quality</td><td>Hop budgets; tokens and latency logged</td><td>Prompt caching and an eval gate on changes</td></tr>
+      <tr><th style="width:24%">Cut on purpose</th><th style="width:36%">Why</th><th>Path to production</th></tr>
+      <tr><td>Real bank</td><td>The brief specifies a mock</td><td>Pass the existing idempotency key to the bank</td></tr>
+      <tr><td>PO and receipt match</td><td>No PO data in the case</td><td>Stock on hand stands in; add a PO feed</td></tr>
+      <tr><td>Approving in the UI</td><td>Escalations already park with reasons</td><td>LangGraph <code>interrupt()</code> and a checkpointer</td></tr>
+      <tr><td>Logins and roles</td><td>A local operator console</td><td>SSO and roles; admin is local-only today</td></tr>
+      <tr><td>Postgres, more workers</td><td>One writer keeps "never pay twice" simple</td><td>A job queue, N workers <b>partitioned per vendor</b></td></tr>
+      <tr><td>Live-model evals</td><td>73 tests fake the LLM to stay fast</td><td>A labelled eval set gating every change</td></tr>
     </table>
   </div>
 

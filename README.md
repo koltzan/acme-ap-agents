@@ -189,6 +189,25 @@ Each run takes 36–187 s and 5–7 baton passes.
 VP approved it ($40,350.00 paid in total); in this one it held it ($30,375.00). Both are inside policy. That is the intended split: the guardrails fix
 what *must* happen, and the agents decide what *should* happen when the rules allow either. Holding is the more conservative answer, and the one I'd defend.
 
+## Business impact
+
+What the final run did with the money, from the committed snapshot (batch `8bbb6e6c`). The amounts add up to the inbox total exactly.
+
+| | Invoices | Amount | What happened |
+|---|---|---|---|
+| **Billed** | 20 | **$263,428.60** | Everything in the inbox, in USD (the EUR invoice at the mock rate) |
+| **Paid** | 7 | **$30,375.00** | Clean invoices, each paid once, to the address in the vendor master |
+| **Stopped before payment** | 8 | **$181,445.80** | Fraud signals (1003: $100,000), billing for stock never received (1002, 1005, 1007, 1013), unknown items (1008, 1016), and the broken 1009 (a −$250 total that is not counted in the amount) |
+| **Double payments prevented** | 4 | **$37,427.80** | Second copies of 1011, 1012 and 1013 ($35,537.80), and the $1,890 already paid that the 1004 revision billed again (only the $4,050 difference was paid) |
+| **Held for a person** | 2 | **$14,430.00** | 1012 (a renamed vendor $25 under the $10K line) and 1014 (EUR, needs a confirmed rate), each with written reasons |
+
+- **Human workload:** 18 of 20 invoices were decided without anyone touching them. The two that need a person arrive with the
+  findings, the VP's reasoning and Audit's critique already written.
+- **Speed:** about 70 s per invoice (36–187 s) and 23 minutes for the whole inbox, unattended.
+- **Model usage:** 156 LLM calls and about 640K tokens for the batch, roughly 32K tokens per invoice.
+- **Read this with care:** the sample inbox is deliberately adversarial, so paying only 12% of the billed dollars is not a forecast
+  for a real inbox. The useful claim is narrower: every trap in the data was caught, and no payment went out that a control would have refused.
+
 ## Engineering practices
 
 | Concern | What the prototype does | What production would change |
@@ -309,9 +328,19 @@ How the SOLID principles show up:
 | **Interface segregation** | Agents get a small `AgentServices` bundle and per-turn `TurnContext`; the bank is a one-method `PaymentGateway`; the API reads only what each router needs |
 | **Dependency inversion** | The orchestrator takes its stores, LLM factory, payment gateway, listener and audit sink as constructor arguments. The API injects the orchestrator with `Depends`, so tests use `dependency_overrides` instead of patching modules |
 
-## What I'd do next
+## Scope: what I cut, and why
 
-- **Human queue.** Approve or reject escalations in the UI (LangGraph `interrupt` + checkpointer), and feed those decisions back into precedents.
-- **True three-way match.** PO ↔ goods receipt ↔ invoice, instead of stock on hand.
-- **Evals.** A labeled eval set to measure extraction accuracy and decision agreement before and after each directive or prompt change.
-- **Parallelism.** Run independent invoices in parallel, and keep the baton serial per vendor so duplicate detection stays consistent.
+I put the effort into what decides whether money moves: the controls, the guardrails around the agents, idempotent payments and
+an audit trail. Breadth that the case didn't need, or that needs systems the case doesn't provide, was cut on purpose:
+
+| Cut | Why | The path to production |
+|---|---|---|
+| Real bank integration | The brief specifies `mock_payment` | Pass the existing idempotency key to the bank; reconcile pending claims against statements |
+| Three-way match (PO ↔ goods receipt ↔ invoice) | The case has no PO or receiving data | Stock on hand stands in for receipts (see Assumptions); match against a PO feed |
+| Live FX rates | Offline by design | Mock rates, and every foreign-currency invoice is held for treasury to confirm |
+| Acting on escalations in the UI | Escalations already park in a human queue with reasons | LangGraph `interrupt()` + a checkpointer, then feed human decisions back into precedents |
+| Logins and roles | It's a local operator console | Settings and resets only accept local requests today; add SSO and roles |
+| E-mail inbox connector | Files and uploads cover the case (`.eml` files are read as text) | An IMAP or Graph listener that drops attachments into the queue |
+| Postgres and parallel workers | One SQLite writer keeps "never pay twice" simple | A durable job queue with N workers, partitioned per vendor |
+| Eval suite against the live models | The 73 tests fake the LLM so they're fast and deterministic | A labelled eval set that gates every prompt, model or graph change |
+| A rules-only fallback | The case asks for agents; a silent fallback would hide model failures | Kept cut: without a model, every case goes to a person |
