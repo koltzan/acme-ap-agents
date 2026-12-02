@@ -2,8 +2,9 @@
 import pytest
 
 from conftest import INVOICES, scripted
-from invoice_agents.guards import check_handoff, check_workflow, payment_gate
-from invoice_agents.workflow import DEFAULT_GRAPH, DirectiveGraph, DirectiveStore, Edge, VersionConflict
+from invoice_agents.controls.payment_gate import payment_gate
+from invoice_agents.orchestration.guards import check_handoff, check_workflow
+from invoice_agents.orchestration.workflow import DEFAULT_GRAPH, DirectiveGraph, DirectiveStore, Edge, VersionConflict
 
 
 def g():
@@ -136,7 +137,7 @@ def test_analyst_cannot_raise_blocking_errors(db):
 
 
 def test_payment_claim_is_idempotent(db):
-    from invoice_agents.db import Repository
+    from invoice_agents.infra.db import Repository
     repo = Repository(db)
     args = dict(key="hash:orig", invoice_number="INV-1", vendor="V", amount_usd=10.0, run_id="r1")
     assert repo.claim_payment(**args)
@@ -151,7 +152,7 @@ def test_payment_claim_is_idempotent(db):
 def test_failed_db_write_rolls_back(db):
     import sqlite3
 
-    from invoice_agents.db import connect
+    from invoice_agents.infra.db import connect
     with pytest.raises(RuntimeError):
         with connect(db) as c:
             c.execute("INSERT INTO payments (reference, amount_usd) VALUES ('PAY-X', 1)")
@@ -186,18 +187,18 @@ def test_intake_sees_only_the_document_not_memory_or_wiki(db):
 
 
 def test_unknown_vendor_is_never_auto_paid():
-    from invoice_agents.agents.approval import policy_ceiling
-    from invoice_agents.agents.validation import ValidationContext
-    from invoice_agents.config import SETTINGS
-    from invoice_agents.models import Finding, Severity, ValidationReport
+    from invoice_agents.controls.policy import policy_ceiling
+    from invoice_agents.controls.validation import ValidationContext
+    from invoice_agents.core.config import SETTINGS
+    from invoice_agents.domain.models import Finding, Severity, ValidationReport
     rep = ValidationReport(findings=[Finding(code="unknown_vendor", severity=Severity.WARNING, check="vendor", message="x")], total_usd=500)
     ceiling, why = policy_ceiling(rep, ValidationContext(total_usd=500, amount_due_usd=500), SETTINGS.policy)
     assert ceiling.value == "escalated" and "onboarding" in why[0]
 
 
 def test_vendor_spelling_does_not_break_duplicate_detection():
-    from invoice_agents.agents.ingestion import content_hash
-    from invoice_agents.models import Invoice, LineItem
+    from invoice_agents.documents.extraction import content_hash
+    from invoice_agents.domain.models import Invoice, LineItem
     lines = [LineItem(item="Widget A", quantity=12, unit_price=250)]
     a = Invoice(invoice_number="INV-1012", vendor="QuickShip Distributors (formerly FastShip Ltd.)", total=9975, line_items=lines)
     b = Invoice(invoice_number="INV-1012", vendor="QuickShip Distributers", total=9975, line_items=lines)
@@ -206,35 +207,35 @@ def test_vendor_spelling_does_not_break_duplicate_detection():
 
 # --- deep-dive regressions -----------------------------------------------------------------------
 def _ceiling(findings, total, due=None):
-    from invoice_agents.agents.approval import policy_ceiling
-    from invoice_agents.agents.validation import ValidationContext
-    from invoice_agents.config import SETTINGS
-    from invoice_agents.models import ValidationReport
+    from invoice_agents.controls.policy import policy_ceiling
+    from invoice_agents.controls.validation import ValidationContext
+    from invoice_agents.core.config import SETTINGS
+    from invoice_agents.domain.models import ValidationReport
     rep = ValidationReport(findings=findings, total_usd=total)
     return policy_ceiling(rep, ValidationContext(total_usd=total, amount_due_usd=due if due is not None else total), SETTINGS.policy)
 
 
 def test_changed_remit_address_is_always_held_even_when_small():
-    from invoice_agents.models import Finding, Severity
+    from invoice_agents.domain.models import Finding, Severity
     ceiling, why = _ceiling([Finding(code="remit_address_changed", severity=Severity.WARNING, check="vendor", message="x")], 900)
     assert ceiling.value == "escalated" and "number on file" in why[0]
 
 
 def test_revision_cannot_split_a_large_invoice_under_the_threshold():
     """Original $9K paid, R1 raises it to $18K: the $9K delta must not ride under the $10K scrutiny line."""
-    from invoice_agents.models import Finding, Severity
+    from invoice_agents.domain.models import Finding, Severity
     rev = Finding(code="revision_of_processed", severity=Severity.WARNING, check="duplicates", message="x")
     ceiling, why = _ceiling([rev], total=18_000, due=9_000)
     assert ceiling.value == "escalated" and "18,000" in why[0]
 
 
 def test_tax_overcharge_is_caught_even_when_the_total_adds_up():
-    from invoice_agents.agents.validation import ValidationContext, Validator
-    from invoice_agents.config import SETTINGS
-    from invoice_agents.db import Repository
-    from invoice_agents.models import Invoice, LineItem
+    from invoice_agents.controls.validation import ValidationContext, Validator
+    from invoice_agents.core.config import SETTINGS
+    from invoice_agents.infra.db import Repository
+    from invoice_agents.domain.models import Invoice, LineItem
     import tempfile, pathlib
-    from invoice_agents.db import init_db
+    from invoice_agents.infra.db import init_db
     p = pathlib.Path(tempfile.mkdtemp()) / "t.db"; init_db(p, reset=True)
     v = Validator(Repository(p), SETTINGS.policy)
     inv = Invoice(invoice_number="INV-1", vendor="Widgets Inc.", line_items=[LineItem(item="WidgetA", quantity=4, unit_price=250)],
@@ -244,7 +245,7 @@ def test_tax_overcharge_is_caught_even_when_the_total_adds_up():
 
 
 def test_every_sample_tax_rate_is_parsed_and_consistent():
-    from invoice_agents.parsers import heuristic_parse_text, parse_structured, read_text
+    from invoice_agents.documents.parsers import heuristic_parse_text, parse_structured, read_text
     expect = {"invoice_1004.json": 0.08, "invoice_1005.json": 0.05, "invoice_1007.csv": 0.06, "invoice_1012.txt": 0.05,
               "invoice_1013.json": 0.07, "invoice_1014.xml": 0.10, "invoice_1016.json": 0.06, "invoice_1001.txt": 0.0}
     for name, rate in expect.items():
@@ -255,10 +256,10 @@ def test_every_sample_tax_rate_is_parsed_and_consistent():
 
 
 def test_invoice_numbers_are_scoped_to_the_vendor(db):
-    from invoice_agents.agents.validation import ValidationContext, Validator
-    from invoice_agents.config import SETTINGS
-    from invoice_agents.db import Repository
-    from invoice_agents.models import Invoice
+    from invoice_agents.controls.validation import ValidationContext, Validator
+    from invoice_agents.core.config import SETTINGS
+    from invoice_agents.infra.db import Repository
+    from invoice_agents.domain.models import Invoice
     repo = Repository(db)
     repo.record_invoice(invoice_number="INV-1004", vendor="Precision Parts Ltd.", revision=None, content_hash="h1",
                         total_usd=1890, decision="approved", paid_usd=1890, source_file="a.json")

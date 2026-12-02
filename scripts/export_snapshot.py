@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from invoice_agents.config import SETTINGS  # noqa: E402
+from invoice_agents.core.config import SETTINGS  # noqa: E402
 
 OUT = ROOT / "data" / "run-snapshot"
 

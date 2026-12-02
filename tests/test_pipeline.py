@@ -7,15 +7,15 @@ orchestrator behaves around the agents (graph order, notes, memory, failures).
 import sqlite3
 
 from conftest import INVOICES, scripted
-from invoice_agents.agents.approval import policy_ceiling
-from invoice_agents.agents.ingestion import content_hash
-from invoice_agents.agents.validation import Validator
-from invoice_agents.config import SETTINGS
-from invoice_agents.db import Repository
+from invoice_agents.controls.policy import policy_ceiling
+from invoice_agents.documents.extraction import content_hash
+from invoice_agents.controls.validation import Validator
+from invoice_agents.core.config import SETTINGS
+from invoice_agents.infra.db import Repository
 from invoice_agents.llm import OfflineLLM
-from invoice_agents.models import ExtractionResult
-from invoice_agents.parsers import STRUCTURED, heuristic_parse_text, parse_structured, read_text
-from invoice_agents.pipeline import Orchestrator
+from invoice_agents.domain.models import ExtractionResult
+from invoice_agents.documents.parsers import STRUCTURED, heuristic_parse_text, parse_structured, read_text
+from invoice_agents.orchestration.orchestrator import Orchestrator
 
 # file: (most permissive outcome policy allows, control codes that must fire)
 EXPECTED = {
@@ -50,7 +50,7 @@ def test_controls_and_policy_ceiling_for_every_invoice(db):
         inv = parse_structured(p) if p.suffix in STRUCTURED else heuristic_parse_text(read_text(p))
         ex = ExtractionResult(invoice=inv, method="parser", source_format=p.suffix[1:], content_hash=content_hash(inv))
         findings, ctx = v.run(ex, read_text(p))
-        from invoice_agents.models import ValidationReport
+        from invoice_agents.domain.models import ValidationReport
         report = ValidationReport(findings=findings, total_usd=ctx.total_usd, fraud_score=len(ctx.fraud_signals))
         got, _ = policy_ceiling(report, ctx, SETTINGS.policy)
         found = {f.code for f in findings}

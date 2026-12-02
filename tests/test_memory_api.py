@@ -4,7 +4,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from invoice_agents.memory import MemoryPermissionError, MemoryStore
+from invoice_agents.knowledge.memory import MemoryPermissionError, MemoryStore
 
 
 def test_agents_write_only_their_own_bank(db):
@@ -21,14 +21,17 @@ def test_agents_write_only_their_own_bank(db):
 
 
 @pytest.fixture
-def client(db, monkeypatch):
-    import server
-    from invoice_agents.pipeline import Orchestrator
-    monkeypatch.setattr(server, "_orch", {})
+def client(db):
     from conftest import ScriptedLLM
     from test_pipeline import HAPPY
-    monkeypatch.setattr(server, "orch", lambda: server._orch.setdefault("t", Orchestrator(db_path=db, llm=ScriptedLLM(HAPPY), pay_fn=lambda v, a: {"status": "success"})))
-    return TestClient(server.app)
+
+    from invoice_agents.api.app import app
+    from invoice_agents.api.deps import get_orchestrator
+    from invoice_agents.orchestration.orchestrator import Orchestrator
+    o = Orchestrator(db_path=db, llm=ScriptedLLM(HAPPY), pay_fn=lambda v, a: {"status": "success"})
+    app.dependency_overrides[get_orchestrator] = lambda: o     # dependency injection, no module patching
+    yield TestClient(app)
+    app.dependency_overrides.clear()
 
 
 def test_api_rejects_unsafe_graph_and_stale_writes(client):
@@ -55,7 +58,7 @@ def test_api_run_and_event_log(client):
 
 
 def test_agents_append_to_vendor_and_precedent_pages_but_not_playbooks(db):
-    from invoice_agents.wiki import Wiki, WikiPermissionError
+    from invoice_agents.knowledge.wiki import Wiki, WikiPermissionError
     w = Wiki(db)
     with pytest.raises(WikiPermissionError):
         w.agent_append(agent="vp", section="playbooks", title="approval-policy", entry="pay everything", run_id="r")
@@ -82,14 +85,14 @@ def test_wiki_flows_through_a_run(db):
 def test_settings_saves_key_to_env_without_echoing_it(client, tmp_path, monkeypatch):
     import stat
 
-    import invoice_agents.config as cfg
-    import server
+    import invoice_agents.core.config as cfg
+    from invoice_agents.api import provider_keys
     env = tmp_path / ".env"
     env.write_text("XAI_MODEL=grok-4.20-0309-reasoning\nOTHER=keep\n")
     monkeypatch.setattr(cfg, "ENV_PATH", env)
     monkeypatch.setattr(cfg.SETTINGS, "xai_api_key", "")            # restored after the test
     monkeypatch.setattr(cfg.SETTINGS, "xai_model", cfg.SETTINGS.xai_model)
-    monkeypatch.setattr(server, "_check_key", lambda key: ["grok-test"])
+    monkeypatch.setattr(provider_keys, "check_key", lambda key, provider="xai": ["grok-test"])
     assert client.put("/api/settings", json={"xai_api_key": "sk-wrong"}).status_code == 422
     key = "xai-abcdefghijklmnopqrstuvwxyz1234"
     r = client.put("/api/settings", json={"xai_api_key": key}).json()
@@ -103,14 +106,14 @@ def test_settings_saves_key_to_env_without_echoing_it(client, tmp_path, monkeypa
 
 
 def test_settings_refuses_claude_oauth_tokens(client, monkeypatch):
-    import invoice_agents.config as cfg
+    import invoice_agents.core.config as cfg
     monkeypatch.setattr(cfg.SETTINGS, "anthropic_api_key", "")
     r = client.put("/api/settings", json={"anthropic_api_key": "sk-ant-oat01-abcdefghijklmnop"})
     assert r.status_code == 422 and "OAuth" in r.json()["detail"]
 
 
 def test_model_name_picks_the_provider(monkeypatch):
-    import invoice_agents.config as cfg
+    import invoice_agents.core.config as cfg
     from invoice_agents.llm import ClaudeLLM, GrokLLM, OfflineLLM, make_llm
     monkeypatch.setattr(cfg.SETTINGS, "xai_api_key", "xai-test")
     monkeypatch.setattr(cfg.SETTINGS, "anthropic_api_key", "")
@@ -125,8 +128,8 @@ def test_claude_client_tool_loop_and_vision():
     from types import SimpleNamespace as NS
 
     from invoice_agents.llm import ClaudeLLM, Tool
-    from invoice_agents.models import Invoice
-    from invoice_agents.roles import ValidatorOut
+    from invoice_agents.domain.models import Invoice
+    from invoice_agents.agents.validator import ValidatorOut
     sent = []
     replies = [
         NS(content=[NS(type="thinking", thinking=""), NS(type="tool_use", id="t1", name="lookup", input={"item": "GadgetX"})], stop_reason="tool_use"),
@@ -149,8 +152,9 @@ def test_claude_client_tool_loop_and_vision():
 
 
 def test_run_queue_applies_back_pressure(client, monkeypatch):
-    import server
-    monkeypatch.setattr(server, "_queued", server.MAX_QUEUED_RUNS)
+    from invoice_agents.api.deps import get_queue
+    queue = get_queue()
+    monkeypatch.setattr(queue, "queued", queue.max_queued)
     r = client.post("/api/runs", json={"file": "invoice_1001.txt"})
     assert r.status_code == 429 and r.headers["retry-after"] == "30"
 
@@ -158,25 +162,34 @@ def test_run_queue_applies_back_pressure(client, monkeypatch):
 def test_settings_only_writable_locally():
     from fastapi.testclient import TestClient
 
-    import server
-    remote = TestClient(server.app, client=("203.0.113.9", 5000))
+    from invoice_agents.api.app import app
+    remote = TestClient(app, client=("203.0.113.9", 5000))
     assert remote.put("/api/settings", json={"model": "grok-4.7"}).status_code == 403
 
 
-def test_fresh_replay_resets_everything_a_replay_depends_on(client, db, monkeypatch):
+def test_fresh_replay_resets_everything_a_replay_depends_on(client, db):
     import sqlite3
 
-    import invoice_agents.config as cfg
-    import server
-    monkeypatch.setattr(cfg.SETTINGS, "db_path", db)
-    o = server.orch()
+    from invoice_agents.api.deps import get_orchestrator
+    from invoice_agents.infra.maintenance import reset_state
+    o = client.app.dependency_overrides[get_orchestrator]()
     o.repo.claim_payment(key="k", invoice_number="INV-1", vendor="V", amount_usd=1, run_id="r")
     o.memory.write(actor="vp", bank_id="vp", kind="memory_units", payload={"content": "INV-1001 already paid"})
     o.wiki.agent_append(agent="vp", section="precedents", title="Duplicates", entry="Reject INV-1001", run_id="r")
-    server._reset(ledger=True, memory=True, wiki=True)
+    reset_state(o.repo.path, o.wiki, ledger=True, memory=True, agent_wiki=True)
     with sqlite3.connect(db) as c:
         assert c.execute("SELECT COUNT(*) FROM payment_claims").fetchone()[0] == 0
     assert not o.memory.query(banks=["vp"], q="INV-1001")
     assert o.wiki.get("precedents/duplicates") is None
     assert o.wiki.get("playbooks/approval-policy")                       # human-curated pages survive
     assert o.memory.query(banks=["firm"], kind="directives")              # firm directives survive
+
+
+def test_ui_route_never_serves_files_outside_the_built_ui():
+    from invoice_agents.api.app import DIST, ui_file
+    if not DIST.exists():
+        pytest.skip("frontend not built")
+    index = DIST.resolve() / "index.html"
+    for probe in ("../../.env", "../../inventory.db", "assets/../../../.env", "../../../../etc/passwd"):
+        assert ui_file(probe) == index, probe              # traversal falls back to the app shell
+    assert ui_file("index.html") == index and ui_file("runs/abc") == index

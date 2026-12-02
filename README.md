@@ -17,10 +17,14 @@ cp .env.example .env                       # or paste keys on the Settings page:
 cd frontend && npm install && npm run build && cd ..
 
 uvicorn server:app --port 8000             # UI at http://localhost:8000
-python main.py --invoice_path=data/invoices/invoice_1001.txt   # or drive it from the CLI
+python main.py --invoice_path=data/invoices/invoice_1001.txt   # or drive it from the CLI (results + structured JSON logs)
 python main.py --invoice_path=data/invoices --reset-db         # the whole inbox
-pytest -q                                  # 61 tests, no network needed
+pytest -q                                  # 73 tests, no network needed
 ```
+
+The brief's own example, `python main.py --invoice_path=data/invoices/invoice1.txt`, works as written. The sample files are numbered
+from 1001, so the CLI uses `invoice_1001.txt` and prints a note saying so. An ambiguous or unknown name is an error with suggestions,
+never a silent guess. Each run prints the decision, the baton trail and that run's structured JSON log lines (also in `logs/pipeline.jsonl`).
 
 **Just want to look at the results?** The database from the final run is committed in [`data/run-snapshot/`](data/run-snapshot/):
 `acme_ap.db` (the complete SQLite state), plus plain-text views you can read on GitHub: [`results.json`](data/run-snapshot/results.json)
@@ -95,28 +99,28 @@ The agents own **judgment** (see 1004 below, where only the LLM spotted a fictio
 
 | Guardrail (in code, not editable by agents or graph edits) | Where |
 |---|---|
-| A hand-off must follow an enabled edge, within that edge's use budget, the receiver's turn budget and the run's hop budget. Otherwise it is **redirected** and logged | `guards.check_handoff` |
-| Every path to Treasury passes through a Validator **and** an Approver; only an Approver or Auditor may hand to Treasury; flow edges must be acyclic | `guards.check_workflow` (blocks saving the graph) |
+| A hand-off must follow an enabled edge, within that edge's use budget, the receiver's turn budget and the run's hop budget. Otherwise it is **redirected** and logged | `orchestration/guards.check_handoff` |
+| Every path to Treasury passes through a Validator **and** an Approver; only an Approver or Auditor may hand to Treasury; flow edges must be acyclic | `orchestration/guards.check_workflow` (blocks saving the graph) |
 | Any decision is **clamped** to the hard-policy ceiling: blocking error → reject, >$50K → human, >$10K with warnings → escalate, 3+ fraud signals → reject | `policy_ceiling` + orchestrator clamp |
-| Treasury pays only if: approved, ceiling approved, Audit signed off on *that exact* decision version, amount > 0, no blocking errors, never paid before | `guards.payment_gate` |
+| Treasury pays only if: approved, ceiling approved, Audit signed off on *that exact* decision version, amount > 0, no blocking errors, never paid before | `controls/payment_gate.py` |
 | LLM findings are capped at *warning*: only deterministic controls can block payment | Validator |
-| Agents write memory only to their own bank; the firm bank is system/human-only | `memory.MemoryStore` |
-| Agents can only **append** to wiki `vendors/` and `precedents/`, one entry per turn; playbooks and concepts are human-curated | `wiki.Wiki.agent_append` |
+| Agents write memory only to their own bank; the firm bank is system/human-only | `knowledge/memory.MemoryStore` |
+| Agents can only **append** to wiki `vendors/` and `precedents/`, one entry per turn; playbooks and concepts are human-curated | `knowledge/wiki.Wiki.agent_append` |
 | If the LLM fails or no key is configured, the case goes to the human queue. Nothing falls back to rules | orchestrator |
 
 | A changed remit address is always held for a phone check, however small the invoice | `policy_ceiling` |
 | Approval thresholds apply to the **whole** invoice: a revision can't slip a large bill under $10K as a small delta | `policy_ceiling` |
-| Money goes to the **vendor master record**, never to a name or address printed on the invoice; no record, no payment | `run_treasury` + `payment_gate` |
+| Money goes to the **vendor master record**, never to a name or address printed on the invoice; no record, no payment | `agents/treasury.py` + `payment_gate` |
 
 Tests prove each one. For example, `test_overconfident_vp_is_clamped_and_never_paid` has the VP and Audit both say "pay" on an over-stock invoice; it is rejected and nothing is paid.
 
 ## Memory and wiki
 
-- **Memory** (`invoice_agents/memory.py`): short facts. Each agent has its own bank, and there is a shared `firm` bank.
+- **Memory** (`invoice_agents/knowledge/memory.py`): short facts. Each agent has its own bank, and there is a shared `firm` bank.
   - Four kinds: memory units, entities (e.g. vendors, with running totals and flags), standing firm directives, and mental models.
   - Recall is SQLite FTS5 search over the agent's bank plus the firm bank, injected every turn.
   - Agents may retain up to two facts per turn.
-- **Wiki** (`invoice_agents/wiki.py`): long-form, interlinked markdown pages, shared by everyone. Every edit is a revision tied to the run that made it.
+- **Wiki** (`invoice_agents/knowledge/wiki.py`): long-form, interlinked markdown pages, shared by everyone. Every edit is a revision tied to the run that made it.
   - Sections: `index`, `playbooks`, `concepts` (human-curated), plus `vendors` and `precedents` (agents append).
   - Each turn the agent gets its vendor's dossier plus the best full-text matches.
   - The Validator can also call `wiki_search` / `wiki_read` as tools.
@@ -196,7 +200,7 @@ what *must* happen, and the agents decide what *should* happen when the rules al
 | **Restarts** | Runs in flight when the server stops are marked closed on the next start (no zombie "running" rows). | Resumable runs via LangGraph checkpointing |
 | **Security** | Keys live only in the gitignored `.env` (mode 0600), are verified before saving, and are never returned to the browser. Settings and reset endpoints only accept **loopback** clients. Path traversal is blocked on file endpoints. Uploads are size-capped (10 MB) and type-checked. | Real auth (SSO) and roles, a secrets manager, audit of every settings change |
 | **Observability** | Structured JSON logs with a `run_id` on every line. A per-run event log (every pass, note, guard decision, memory and wiki access). An append-only audit table. Health endpoint reports queue depth. | OpenTelemetry traces, metrics and alerting on queue depth, error rate and LLM latency |
-| **Quality gates** | 61 offline tests: controls on all 20 invoices, adversarial agents vs guardrails, idempotency, rollback, back-pressure, API contracts. CI (`.github/workflows/ci.yml`) runs lint, tests and the type-checked frontend build. | Add an eval suite of labeled invoices that runs against the real models |
+| **Quality gates** | 73 offline tests: controls on all 20 invoices, adversarial agents vs guardrails, idempotency, rollback, back-pressure, API contracts. CI (`.github/workflows/ci.yml`) runs lint, tests and the type-checked frontend build. | Add an eval suite of labeled invoices that runs against the real models |
 
 ## Independent validation
 
@@ -262,26 +266,48 @@ Judgment calls the reviewer might make differently:
 
 ## Project layout
 
+Each package has one job, and the dependencies point inward: agents and the orchestrator depend on small interfaces
+(`LLM`, `PaymentGateway`, `EventListener`), never on a concrete provider, bank or UI.
+
 ```
-server.py                    FastAPI: runs, live event stream, directive graph, memory, wiki, ledger; serves the UI
-main.py                      CLI
+main.py  server.py           Thin entry points: the CLI and `uvicorn server:app`
 invoice_agents/
-  pipeline.py                Orchestrator: compiles the directive graph to LangGraph, runs baton turns, guards, events
-  roles.py                   What each agent does while holding the baton (LLM prompts, tools, hand-off choice)
-  guards.py                  Graph checks, hand-off checks, payment gate
-  workflow.py                Directive graph model, Kahn's-algorithm cycle check, versioned store, prompt rendering
-  baton.py                   Baton, notes, hops, case file
-  memory.py  wiki.py         Agent memory banks; shared wiki with revisions
-  agents/                    Extraction (+ vision), deterministic controls, approval policy, mock bank API
-  llm.py                     Grok + Claude clients (structured output with self-correction, tool loop, vision)
-  runs.py  db.py             Run/event log; SQLite inventory, vendors, ledger, audit log
+  agents/                    One module per agent, each a subclass of AgentRole registered by name
+    base.py                    AgentRole contract, TurnContext, AgentServices (injected dependencies)
+    registry.py                @register / get_role: a new agent is a new module, not an orchestrator edit
+    intake.py  validator.py  approver.py  auditor.py  treasury.py
+  orchestration/             Running a case
+    orchestrator.py            Compiles the directive graph to LangGraph and runs baton turns
+    routing.py                 Approves or redirects each proposed hand-off
+    knowledge.py               Memory recall and wiki pages before a turn; what an agent keeps after it
+    events.py                  One event bus: run log, JSON log, append-only audit trail, live listener
+    guards.py  workflow.py     Graph and hand-off guardrails; the versioned directive graph
+    baton.py  outcomes.py      Baton, notes and case file; recording the final outcome in the ledger
+  controls/                  Deterministic money controls: validation checks, policy ceiling, payment gate
+  documents/                 Parsers for every format, plus LLM extraction (vision on PDFs) cross-checked against them
+  knowledge/                 Memory banks (after Hindsight) and the shared wiki (after Karpathy's LLM Wiki)
+  llm/                       The LLM protocol, one module per provider (Grok, Claude, offline), and a factory
+  infra/                     SQLite repository, run store, mock bank, state resets
+  api/                       FastAPI app factory, injected dependencies, the run queue, one router per resource
+  cli/                       Argument handling, invoice-path resolution, rich rendering
+  core/                      Config, structured JSON logging, ports (interfaces)
 frontend/                    React + Vite + Tailwind UI
-tests/                       Controls on all 20 invoices, guardrails vs. adversarial agents, memory/wiki rules, API
+tests/                       Controls on all 20 invoices, guardrails vs. adversarial agents, memory/wiki rules, API, architecture contracts
 docs/solution-brief.pdf      Three-page solution brief (source: docs/solution-brief.html)
 scripts/export_snapshot.py   Exports the live DB to data/run-snapshot/ (SQLite copy + readable JSON/CSV/markdown)
 data/invoices/               The 20 sample invoices
 data/run-snapshot/           Database and readable results from the final run
 ```
+
+How the SOLID principles show up:
+
+| Principle | Where |
+|---|---|
+| **Single responsibility** | The old 330-line `roles.py` is five agent modules; the 550-line `server.py` is six routers plus a run queue; the orchestrator delegates routing, knowledge I/O and event publishing |
+| **Open/closed** | Agents register themselves by role name and declare what they read (`reads_memory`, `reads_wiki`, `fallback_intents`). The orchestrator has no `if role == ...` branches. LLM providers plug in the same way |
+| **Liskov substitution** | Every agent honours `AgentRole.run(tc) -> AgentTurn`; every provider (Grok, Claude, offline, the tests' scripted fake) honours `LLM` |
+| **Interface segregation** | Agents get a small `AgentServices` bundle and per-turn `TurnContext`; the bank is a one-method `PaymentGateway`; the API reads only what each router needs |
+| **Dependency inversion** | The orchestrator takes its stores, LLM factory, payment gateway, listener and audit sink as constructor arguments. The API injects the orchestrator with `Depends`, so tests use `dependency_overrides` instead of patching modules |
 
 ## What I'd do next
 

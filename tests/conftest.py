@@ -9,9 +9,9 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from invoice_agents.db import init_db  # noqa: E402
+from invoice_agents.infra.db import init_db  # noqa: E402
 from invoice_agents.llm import LLMCall, OfflineLLM  # noqa: E402
-from invoice_agents.pipeline import Orchestrator  # noqa: E402
+from invoice_agents.orchestration.orchestrator import Orchestrator  # noqa: E402
 
 INVOICES = ROOT / "data" / "invoices"
 

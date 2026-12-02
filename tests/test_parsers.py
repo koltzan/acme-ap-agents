@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import INVOICES
-from invoice_agents.parsers import fix_ocr, heuristic_parse_text, parse_structured, read_text, to_date
+from invoice_agents.documents.parsers import fix_ocr, heuristic_parse_text, parse_structured, read_text, to_date
 
 
 @pytest.mark.parametrize("fname, number, vendor, total, n_lines", [
@@ -49,7 +49,7 @@ def test_structured_formats(fname, total, currency):
 def test_pdf_pages_render_for_vision():
     import base64
 
-    from invoice_agents.parsers import render_pdf_pages
+    from invoice_agents.documents.parsers import render_pdf_pages
     pages = render_pdf_pages(INVOICES / "invoice_1013.pdf")
     assert len(pages) == 1 and base64.b64decode(pages[0])[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -58,7 +58,7 @@ def test_grok_client_attaches_images_for_vision():
     from types import SimpleNamespace
 
     from invoice_agents.llm import GrokLLM
-    from invoice_agents.models import Invoice
+    from invoice_agents.domain.models import Invoice
     sent = []
     llm = GrokLLM.__new__(GrokLLM)
     llm.model, llm.available, llm.calls = "grok-test", True, []
