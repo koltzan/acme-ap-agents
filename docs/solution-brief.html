@@ -4,240 +4,257 @@
 <meta charset="utf-8">
 <title>Acme AP: an agent desk for invoice processing</title>
 <style>
-  @page { size: Letter; margin: 0.4in 0.5in 0.38in; }
+  @page { size: Letter; margin: 0.6in 0.7in 0.55in; }
   :root {
     --ink: #172033; --body: #334155; --mute: #64748b; --rule: #dbe1e8; --tint: #f4f6f9;
     --accent: #b7791f; --accent-soft: #fbf3e4; --ok: #2f7d55; --hold: #a16207; --no: #b42318;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font: 8.3pt/1.38 "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 1.5px; }
-  h1, h2, h3 { color: var(--ink); margin: 0; }
-  h1 { font: 600 21pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -0.3px; }
-  h2 { font: 600 11pt/1.2 Georgia, serif; margin: 0 0 4px; display: flex; align-items: baseline; gap: 7px; }
-  h2 .n { font: 700 7.5pt/1 "Helvetica Neue", sans-serif; color: var(--accent); letter-spacing: 0.6px; }
-  h3 { font-size: 8.6pt; margin: 6px 0 2px; }
-  p { margin: 0 0 5px; }
-  ul { margin: 0 0 5px; padding-left: 13px; }
-  li { margin: 0 0 2px; }
+  body { font: 9.4pt/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+  h1, h2 { color: var(--ink); margin: 0; }
+  h1 { font: 600 23pt/1.12 Georgia, "Times New Roman", serif; letter-spacing: -0.3px; }
+  h2 { font: 600 13pt/1.2 Georgia, serif; margin: 0 0 8px; display: flex; align-items: baseline; gap: 9px; }
+  h2 .n { font: 700 8pt/1 "Helvetica Neue", sans-serif; color: var(--accent); letter-spacing: 0.8px; }
+  p { margin: 0 0 9px; }
+  ul { margin: 0 0 9px; padding-left: 15px; }
+  li { margin: 0 0 5px; }
   b, strong { color: var(--ink); }
-  code { font: 7.8pt "SF Mono", Menlo, monospace; color: var(--ink); background: var(--tint); padding: 0 2px; border-radius: 2px; }
+  code { font: 8.4pt "SF Mono", Menlo, monospace; color: var(--ink); background: var(--tint); padding: 0 3px; border-radius: 2px; }
   .page { break-after: page; }
   .page:last-child { break-after: auto; }
+  .sec { margin-bottom: 20px; }
+  .sec:last-child { margin-bottom: 0; }
 
-  .mast { border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
-  .kicker { font: 700 7pt/1 "Helvetica Neue", sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
-  .sub { font-size: 9.4pt; color: var(--body); margin-top: 5px; max-width: 5.2in; }
-  .meta { text-align: right; font-size: 7.4pt; color: var(--mute); line-height: 1.55; white-space: nowrap; }
+  .mast { border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .kicker { font: 700 7.5pt/1 "Helvetica Neue", sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .sub { font-size: 10.2pt; margin-top: 9px; max-width: 4.9in; line-height: 1.5; }
+  .meta { text-align: right; font-size: 8pt; color: var(--mute); line-height: 1.7; white-space: nowrap; }
 
-  .stats { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 10px; }
-  .stat { padding: 6px 8px; border-left: 1px solid var(--rule); }
-  .stat:first-child { border-left: 0; }
-  .stat .v { font: 600 13.5pt/1.1 Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .stat .l { font-size: 6.9pt; color: var(--mute); margin-top: 2px; line-height: 1.3; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: 5px; margin-bottom: 20px; }
+  .stat { padding: 8px 14px; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .stat:nth-child(3n+1) { border-left: 0; }
+  .stat:nth-child(-n+3) { border-top: 0; }
+  .stat .v { font: 600 17pt/1.1 Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 8pt; color: var(--mute); margin-top: 3px; line-height: 1.35; }
 
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sec { margin-bottom: 9px; }
-  .fig { border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px 4px; margin: 2px 0 8px; background: #fff; }
-  .cap { font-size: 7pt; color: var(--mute); margin-top: 2px; }
-  .call { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 5px 8px; margin: 4px 0 6px; font-size: 8.2pt; }
-  .src { font-size: 7.3pt; color: var(--mute); margin-top: 3px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .fig { border: 1px solid var(--rule); border-radius: 5px; padding: 10px 12px 6px; margin: 4px 0 12px; }
+  .call { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 9px 12px; margin: 10px 0 0; font-size: 9pt; }
+  .pull { font: italic 11pt/1.45 Georgia, serif; color: var(--ink); border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 0 0 12px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 7.7pt; margin: 2px 0 6px; }
-  th { text-align: left; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--ink); padding: 2px 5px 2px 0; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.4px; }
-  td { border-bottom: 1px solid var(--rule); padding: 2.5px 5px 2.5px 0; vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 2px 0 4px; }
+  th { text-align: left; font-weight: 700; color: var(--ink); border-bottom: 1.5px solid var(--ink); padding: 3px 10px 5px 0; font-size: 7.6pt; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { border-bottom: 1px solid var(--rule); padding: 6px 10px 6px 0; vertical-align: top; line-height: 1.45; }
   td:first-child { color: var(--ink); font-weight: 600; }
-  .steps { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 2px 0 7px; }
-  .steps li { counter-increment: s; background: var(--tint); border-radius: 3px; padding: 4px 5px; font-size: 7.3pt; line-height: 1.3; margin: 0; }
-  .steps li::before { content: counter(s); display: block; font: 700 8pt/1 Georgia, serif; color: var(--accent); margin-bottom: 2px; }
-  .steps b { display: block; }
-  .foot { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 5px; font-size: 7.1pt; color: var(--mute); }
-  .foot ol { margin: 0; padding-left: 14px; columns: 2; column-gap: 18px; }
-  .foot li { margin-bottom: 1px; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 0; counter-reset: s; }
+  .steps li { counter-increment: s; background: var(--tint); border-radius: 4px; padding: 8px 10px; font-size: 8.6pt; line-height: 1.4; margin: 0; }
+  .steps li::before { content: counter(s); font: 700 10pt/1 Georgia, serif; color: var(--accent); margin-right: 6px; }
+  .steps b { font-size: 9pt; }
+  .steps span { display: block; margin-top: 3px; }
+  .foot { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 10px; font-size: 7.8pt; color: var(--mute); line-height: 1.5; }
+  .foot h3 { font: 700 7.5pt/1 "Helvetica Neue", sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); margin: 0 0 6px; }
+  .foot ol { margin: 0; padding-left: 16px; }
+  .foot li { margin-bottom: 2px; }
+  .pg { font-size: 7.5pt; color: var(--mute); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
 </style>
 </head>
 <body>
 
-<!-- ============================== PAGE 1 ============================== -->
+<!-- ============================== PAGE 1: overview ============================== -->
 <section class="page">
   <header class="mast">
     <div>
-      <div class="kicker">Solution brief · Accounts payable automation</div>
-      <h1>Acme AP: an agent desk that reads, checks, approves and pays invoices</h1>
-      <div class="sub">Four LLM agents pass a single baton along an editable workflow. Each one has its own memory, they share a wiki, and deterministic guardrails sit between every hand-off so no agent can move money on its own say-so.</div>
+      <div class="kicker">Acme AP · Solution brief</div>
+      <h1>An agent desk that reads, checks, approves and pays invoices</h1>
+      <div class="sub">Four LLM agents pass a single baton along an editable workflow. Each has its own memory, they share a wiki, and guardrails in code sit between every hand-off, so no agent can move money on its own say-so.</div>
     </div>
     <div class="meta">December 2026<br><a href="https://github.com/koltzan/acme-ap-agents">github.com/koltzan/acme-ap-agents</a><br>Python · LangGraph · FastAPI · React<br>Grok 4.20 or Claude</div>
   </header>
 
   <div class="stats">
-    <div class="stat"><div class="v">20</div><div class="l">sample invoices in 6 formats (txt, pdf, json, csv, xml, e-mail)</div></div>
-    <div class="stat"><div class="v">7</div><div class="l">approved and paid, <b>$30,375</b>, all to the vendor master record</div></div>
-    <div class="stat"><div class="v">2</div><div class="l">held for a human (FX rate, first-time vendor near the line)</div></div>
-    <div class="stat"><div class="v">11</div><div class="l">rejected: fraud, over-stock, math errors, duplicates</div></div>
+    <div class="stat"><div class="v">20</div><div class="l">sample invoices in six formats: text, PDF, JSON, CSV, XML and e-mail</div></div>
+    <div class="stat"><div class="v">7 paid · $30,375</div><div class="l">approved and paid, every one to the vendor master record</div></div>
+    <div class="stat"><div class="v">2 held</div><div class="l">sent to a human: an FX rate, and a first-time vendor near the line</div></div>
+    <div class="stat"><div class="v">11 rejected</div><div class="l">fraud signals, over-stock, broken math and duplicate copies</div></div>
     <div class="stat"><div class="v">4</div><div class="l">review passes against an independent audit of the documents</div></div>
     <div class="stat"><div class="v">61</div><div class="l">offline tests; CI runs lint, tests and the UI build</div></div>
   </div>
 
   <div class="sec">
     <h2><span class="n">01</span>The problem and the approach</h2>
-    <p>Invoices arrive in any format, with typos, broken math, renamed vendors, revised totals, foreign currency and deliberate fraud (lookalike vendors, a changed remit address, a $9,900 bill priced just under a $10,000 approval line). A rules engine misses what it was not written for; a single LLM prompt should not be near a bank account. The design splits the work: <b>agents own judgment</b> (reading messy documents, weighing findings, asking each other questions, deciding) and <b>code owns invariants</b> (anything whose failure costs money or trust). Every run streams live to a UI, and every decision, note and memory access is logged.</p>
+    <p>Invoices arrive in any format, with typos, broken math, renamed vendors, revised totals, foreign currency and deliberate fraud: lookalike vendor names, a changed remit address, a $9,900 bill priced just under a $10,000 approval line.</p>
+    <p>A rules engine misses what it wasn't written for, and a single LLM prompt shouldn't be anywhere near a bank account. So the work is split:</p>
+    <ul>
+      <li><b>Agents own judgment:</b> reading messy documents, weighing findings, asking each other questions and deciding.</li>
+      <li><b>Code owns invariants:</b> anything whose failure costs money or trust.</li>
+    </ul>
   </div>
 
   <div class="sec">
     <h2><span class="n">02</span>How a run works</h2>
     <div class="fig">
-      <svg viewBox="0 0 700 112" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+      <svg viewBox="0 0 700 120" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
         <defs>
           <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#172033"/></marker>
           <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker>
         </defs>
-        <!-- doc -->
-        <rect x="2" y="38" width="62" height="36" rx="3" fill="#f4f6f9" stroke="#dbe1e8"/>
-        <text x="33" y="54" text-anchor="middle" font-size="9" fill="#172033" font-weight="700">Invoice</text>
-        <text x="33" y="66" text-anchor="middle" font-size="7.5" fill="#64748b">any format</text>
-        <line x1="64" y1="56" x2="80" y2="56" stroke="#172033" stroke-width="1.2" marker-end="url(#a)"/>
-        <!-- agents -->
-        <g font-size="9">
-          <rect x="82" y="34" width="98" height="44" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
-          <text x="131" y="52" text-anchor="middle" font-weight="700" fill="#172033">Intake</text>
-          <text x="131" y="66" text-anchor="middle" font-size="7.5" fill="#64748b">LLM + vision</text>
-          <rect x="212" y="34" width="98" height="44" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
-          <text x="261" y="52" text-anchor="middle" font-weight="700" fill="#172033">Validator</text>
-          <text x="261" y="66" text-anchor="middle" font-size="7.5" fill="#64748b">controls + tool loop</text>
-          <rect x="342" y="34" width="98" height="44" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
-          <text x="391" y="52" text-anchor="middle" font-weight="700" fill="#172033">VP Finance</text>
-          <text x="391" y="66" text-anchor="middle" font-size="7.5" fill="#64748b">decides within policy</text>
-          <rect x="472" y="34" width="98" height="44" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
-          <text x="521" y="52" text-anchor="middle" font-weight="700" fill="#172033">Internal Audit</text>
-          <text x="521" y="66" text-anchor="middle" font-size="7.5" fill="#64748b">signs off or objects</text>
-          <rect x="602" y="34" width="96" height="44" rx="4" fill="#172033"/>
-          <text x="650" y="52" text-anchor="middle" font-weight="700" fill="#fff">Treasury</text>
-          <text x="650" y="66" text-anchor="middle" font-size="7.5" fill="#cbd5e1">no LLM; payment gate</text>
+        <rect x="2" y="40" width="62" height="38" rx="3" fill="#f4f6f9" stroke="#dbe1e8"/>
+        <text x="33" y="57" text-anchor="middle" font-size="10" fill="#172033" font-weight="700">Invoice</text>
+        <text x="33" y="70" text-anchor="middle" font-size="8" fill="#64748b">any format</text>
+        <line x1="64" y1="59" x2="80" y2="59" stroke="#172033" stroke-width="1.2" marker-end="url(#a)"/>
+        <g font-size="10">
+          <rect x="82" y="36" width="98" height="46" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
+          <text x="131" y="55" text-anchor="middle" font-weight="700" fill="#172033">Intake</text>
+          <text x="131" y="70" text-anchor="middle" font-size="8" fill="#64748b">LLM + vision</text>
+          <rect x="212" y="36" width="98" height="46" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
+          <text x="261" y="55" text-anchor="middle" font-weight="700" fill="#172033">Validator</text>
+          <text x="261" y="70" text-anchor="middle" font-size="8" fill="#64748b">controls + tools</text>
+          <rect x="342" y="36" width="98" height="46" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
+          <text x="391" y="55" text-anchor="middle" font-weight="700" fill="#172033">VP Finance</text>
+          <text x="391" y="70" text-anchor="middle" font-size="8" fill="#64748b">decides in policy</text>
+          <rect x="472" y="36" width="98" height="46" rx="4" fill="#fff" stroke="#172033" stroke-width="1.2"/>
+          <text x="521" y="55" text-anchor="middle" font-weight="700" fill="#172033">Internal Audit</text>
+          <text x="521" y="70" text-anchor="middle" font-size="8" fill="#64748b">signs off or objects</text>
+          <rect x="602" y="36" width="96" height="46" rx="4" fill="#172033"/>
+          <text x="650" y="55" text-anchor="middle" font-weight="700" fill="#fff">Treasury</text>
+          <text x="650" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">no LLM; pays</text>
         </g>
-        <!-- forward edges -->
         <g stroke="#172033" stroke-width="1.2" fill="none">
-          <line x1="180" y1="56" x2="210" y2="56" marker-end="url(#a)"/>
-          <line x1="310" y1="56" x2="340" y2="56" marker-end="url(#a)"/>
-          <line x1="440" y1="56" x2="470" y2="56" marker-end="url(#a)"/>
-          <line x1="570" y1="56" x2="600" y2="56" marker-end="url(#a)"/>
+          <line x1="180" y1="59" x2="210" y2="59" marker-end="url(#a)"/>
+          <line x1="310" y1="59" x2="340" y2="59" marker-end="url(#a)"/>
+          <line x1="440" y1="59" x2="470" y2="59" marker-end="url(#a)"/>
+          <line x1="570" y1="59" x2="600" y2="59" marker-end="url(#a)"/>
         </g>
-        <!-- loopbacks -->
         <g stroke="#b7791f" stroke-width="1.1" fill="none" stroke-dasharray="3 2">
-          <path d="M261,34 C261,12 131,12 131,32" marker-end="url(#b)"/>
-          <path d="M391,34 C391,12 261,12 261,32" marker-end="url(#b)"/>
-          <path d="M521,34 C521,12 391,12 391,32" marker-end="url(#b)"/>
+          <path d="M261,36 C261,12 131,12 131,34" marker-end="url(#b)"/>
+          <path d="M391,36 C391,12 261,12 261,34" marker-end="url(#b)"/>
+          <path d="M521,36 C521,12 391,12 391,34" marker-end="url(#b)"/>
         </g>
-        <g font-size="7.3" fill="#b7791f" text-anchor="middle">
-          <text x="196" y="13">re-read this field</text>
-          <text x="326" y="13">one question</text>
-          <text x="456" y="13">objection</text>
+        <g font-size="8" fill="#b7791f" text-anchor="middle">
+          <text x="196" y="12">re-read this field</text>
+          <text x="326" y="12">one question</text>
+          <text x="456" y="12">objection</text>
         </g>
-        <!-- guard band -->
-        <g font-size="7.3" fill="#64748b" text-anchor="middle">
-          <text x="195" y="92">guard</text><text x="325" y="92">guard</text><text x="455" y="92">guard</text><text x="585" y="92">payment gate</text>
+        <g stroke="#64748b" stroke-width="0.8"><line x1="195" y1="63" x2="195" y2="88"/><line x1="325" y1="63" x2="325" y2="88"/><line x1="455" y1="63" x2="455" y2="88"/><line x1="585" y1="63" x2="585" y2="88"/></g>
+        <g font-size="8" fill="#64748b" text-anchor="middle">
+          <text x="195" y="97">guard</text><text x="325" y="97">guard</text><text x="455" y="97">guard</text><text x="585" y="97">payment gate</text>
+          <text x="650" y="97">→ paid, or human queue</text>
+          <text x="350" y="116">Dashed edges send work back. Each has a use budget and the run has a hop budget, so every loop ends.</text>
         </g>
-        <g stroke="#64748b" stroke-width="0.8"><line x1="195" y1="60" x2="195" y2="84"/><line x1="325" y1="60" x2="325" y2="84"/><line x1="455" y1="60" x2="455" y2="84"/><line x1="585" y1="60" x2="585" y2="84"/></g>
-        <text x="650" y="92" text-anchor="middle" font-size="7.3" fill="#64748b">→ paid, or human queue</text>
-        <text x="350" y="108" text-anchor="middle" font-size="7.3" fill="#64748b">Dashed edges send work backwards. Each has a use budget, and the run has a hop budget, so every loop terminates.</text>
       </svg>
     </div>
-    <p>The <b>baton</b> is an exclusive control token: only its holder may act. Every turn follows the same six steps.</p>
+    <p>The <b>baton</b> is an exclusive control token: only the agent holding it may act. Every turn follows the same six steps.</p>
     <ol class="steps">
-      <li><b>Receive</b>Take the baton and read notes addressed to you.</li>
-      <li><b>Recall</b>Search your memory bank and the relevant wiki pages.</li>
-      <li><b>Prompt</b>Your standing directive and the graph go into the prompt.</li>
-      <li><b>Act</b>Do the job with the LLM, calling tools if you have them.</li>
-      <li><b>Propose</b>Suggest a hand-off: <code>{to, intent, message}</code>.</li>
-      <li><b>Guard</b>Code approves or redirects it; LangGraph moves the baton.</li>
+      <li><b>Receive</b><span>Take the baton and read the notes addressed to you.</span></li>
+      <li><b>Recall</b><span>Search your memory bank and the relevant wiki pages.</span></li>
+      <li><b>Prompt</b><span>Your standing directive and the workflow go into the prompt.</span></li>
+      <li><b>Act</b><span>Do the job with the LLM, calling tools if you have them.</span></li>
+      <li><b>Propose</b><span>Suggest a hand-off: who's next, why, and a note for them.</span></li>
+      <li><b>Guard</b><span>Code approves or redirects it; LangGraph moves the baton.</span></li>
     </ol>
+  </div>
+</section>
+
+<!-- ============================== PAGE 2: what's novel ============================== -->
+<section class="page">
+  <div class="pg"><span>Acme AP · Solution brief</span><span>What we built on top of the basics</span></div>
+
+  <div class="sec">
+    <h2><span class="n">03</span>Agent orchestration: the workflow is data</h2>
+    <div class="cols">
+      <div>
+        <p>Agents, their standing instructions, models, tools and turn limits, and the edges between them, live in a versioned <b>directive graph</b> that a manager edits on the Directives page.</p>
+        <p>On every run it's compiled into a <b>LangGraph</b> <code>StateGraph</code>: one node per agent, and each node can only go where its enabled edges lead. A hand-off is a <code>Command(goto=…)</code>, and the guard runs before it's returned, so LangGraph only ever executes approved moves.</p>
+      </div>
+      <div>
+        <ul>
+          <li><b>Agents talk through notes.</b> The Validator can ask Intake to re-read a document, the VP can ask the Validator a question, and Audit can send a decision back.</li>
+          <li><b>Unsafe edits can't be saved.</b> Every path to Treasury must pass a Validator and an Approver, and there can be no cycles. "Let the Validator pay directly" is refused.</li>
+          <li><b>Everything is versioned.</b> Saves can't overwrite each other, history can be restored, and each run records the graph version it used. Each agent can run a different model.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
   <div class="cols">
     <div class="sec">
-      <h2><span class="n">03</span>Agent orchestration</h2>
-      <p><b>The workflow is data, and LangGraph is its runtime.</b> Agents, their standing instructions, models, tools and turn limits, and the edges between them (intent, flow or loopback, use budget) live in a versioned <em>directive graph</em> that a manager edits on the Directives page. On every run it is compiled into a LangGraph <code>StateGraph</code>: one node per agent, with each node's allowed destinations equal to its enabled edges. A node hands off by returning <code>Command(goto=…)</code>, and the guard runs <em>before</em> that return, so LangGraph only ever executes approved transitions.</p>
+      <h2><span class="n">04</span>Agent memory, after Hindsight</h2>
+      <p>We modelled agent memory on <a href="https://hindsight.vectorize.io">Hindsight</a>, Vectorize's open-source memory system (<a href="https://github.com/vectorize-io/hindsight">GitHub</a>, <a href="https://arxiv.org/abs/2512.12818">paper</a>).</p>
+      <div class="pull">An agent should learn, not just carry chat history.</div>
+      <p>It <b>retains</b> distilled facts in a memory bank and <b>recalls</b> the relevant ones before acting. We borrowed that loop:</p>
       <ul>
-        <li><b>Agents talk through notes</b>, not shared prompts: the Validator can ask Intake to re-read a document, the VP can ask the Validator one question, and Audit can send a decision back.</li>
-        <li><b>Edits are checked before they save.</b> Every path to Treasury must pass a Validator and an Approver, and flow edges must stay acyclic (Kahn's algorithm). "Let the Validator pay directly" is refused at save time.</li>
-        <li><b>Versioned, compare-and-swap saves</b> with history and restore; every run records its graph version, and each agent can run a different model (Grok, Claude).</li>
+        <li><b>Banks:</b> one per agent, plus a shared <code>firm</code> bank.</li>
+        <li><b>Typed memory:</b> facts, vendor <b>entities</b> with running totals, <b>mental models</b> and standing <b>directives</b>.</li>
+        <li><b>Each turn:</b> recall before the prompt; retain up to two facts after.</li>
       </ul>
+      <p>For payments, it runs locally on SQLite full-text search, and each agent can write <b>only to its own bank</b>. Code enforces that, not the prompt.</p>
+      <div class="call"><b>Lesson:</b> stale memory once made agents reject a never-paid invoice as a duplicate. Now <b>the system of record always wins</b>: memory is context, never evidence.</div>
     </div>
     <div class="sec">
-      <h2><span class="n">04</span>What the agents caught</h2>
-      <table>
-        <tr><th>Invoice</th><th>Trap</th><th>Outcome</th></tr>
-        <tr><td>1013</td><td>Each line fits stock but the per-SKU total doesn't (22 vs 15); total $50 off; a "sample" billed at full price</td><td style="color:var(--no)">Rejected</td></tr>
-        <tr><td>1004 R1</td><td>Revision of an invoice already paid</td><td style="color:var(--ok)">Paid the $4,050 difference only</td></tr>
-        <tr><td>1005</td><td>Remit address changed from the one on file, plus over-stock</td><td style="color:var(--no)">Rejected</td></tr>
-        <tr><td>1012</td><td>Renamed vendor, misspelled, $25 under the $10K line</td><td style="color:var(--hold)">Held; paid only to master</td></tr>
-        <tr><td>1011, 1013</td><td>Same invoice sent as PDF and as text/JSON</td><td style="color:var(--no)">Second copy rejected</td></tr>
-        <tr><td>1014</td><td>Billed in EUR</td><td style="color:var(--hold)">Held for FX confirmation</td></tr>
-        <tr><td>1003, 1008</td><td>Unknown vendor and items, urgency, threshold gaming</td><td style="color:var(--no)">Rejected</td></tr>
-      </table>
-      <p style="font-size:7.6pt">Checked against an independent audit of the source documents; each gap it found became a fix and a test.</p>
+      <h2><span class="n">05</span>A shared wiki, after Karpathy's LLM Wiki</h2>
+      <p>Andrej Karpathy's <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> gist proposes a different shape for knowledge.</p>
+      <div class="pull">Compile knowledge once into linked pages, and keep it current.</div>
+      <p>Instead of re-searching raw documents for every question, the LLM maintains interlinked markdown pages between you and the sources. We applied it to the AP desk:</p>
+      <ul>
+        <li><b>Raw sources</b> (invoices, the ledger) are read, never edited.</li>
+        <li><b>Pages</b> link with <code>[[slug]]</code>: playbooks, fraud concepts, a <b>dossier per vendor</b> and <b>decision precedents</b>.</li>
+        <li><b>Agents compile it as they work,</b> so the next decision is consistent with the last.</li>
+      </ul>
+      <p>Agents can only <b>append</b> to vendor and precedent pages, once per turn. Humans curate playbooks, and every edit traces back to the run that wrote it.</p>
     </div>
   </div>
 </section>
 
-<!-- ============================== PAGE 2 ============================== -->
+<!-- ============================== PAGE 3: results and production ============================== -->
 <section class="page">
-  <div class="cols">
-    <div class="sec">
-      <h2><span class="n">05</span>Agent memory, after Hindsight</h2>
-      <p>We modelled agent memory on <a href="https://hindsight.vectorize.io">Hindsight</a>, Vectorize's open-source memory system for agents (<a href="https://github.com/vectorize-io/hindsight">GitHub</a>, <a href="https://arxiv.org/abs/2512.12818">paper</a>). Its idea is that an agent should <em>learn</em>, not just carry chat history: it <b>retains</b> distilled facts into a memory bank, <b>recalls</b> the relevant ones before acting, and <b>reflects</b> to form higher-level views. We borrowed its vocabulary and loop:</p>
-      <ul>
-        <li><b>Memory banks.</b> One per agent (Intake, Validator, VP, Audit) plus a shared <code>firm</code> bank.</li>
-        <li><b>Typed memory.</b> Facts ("this vendor bills a 20% rush premium"), <b>entities</b> (vendors with running totals and flags), <b>mental models</b> (heuristics with an applies-when clause) and standing <b>directives</b>.</li>
-        <li><b>Retain → recall each turn.</b> Recall runs before the prompt is built; an agent may retain up to two facts per turn.</li>
-      </ul>
-      <p>What we changed for a payments setting: everything runs locally in SQLite with full-text (FTS5) search instead of a separate memory server. Agents may write <b>only to their own bank</b>, and the firm bank is written only by the system and humans. That rule is enforced in code, not in the prompt.</p>
-      <div class="call"><b>Lesson learned:</b> a replay that reset the ledger but not memory made agents "remember" paying 1001 and reject it as a duplicate. Now <b>the system of record always wins</b>: memory is context, never evidence, and a fresh replay resets learned memory with the ledger.</div>
-    </div>
-    <div class="sec">
-      <h2><span class="n">06</span>A shared wiki, after Karpathy's LLM Wiki</h2>
-      <p>Andrej Karpathy's <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> gist argues that instead of re-retrieving raw documents for every question, an LLM should keep a <b>persistent, interlinked set of markdown pages</b> between you and the sources, compiled once and kept current. The raw sources stay untouched. We applied that pattern to the AP desk:</p>
-      <ul>
-        <li><b>Raw sources</b> are the invoices and the system of record; agents read them and never edit them.</li>
-        <li><b>The wiki</b> is markdown pages joined by <code>[[slug]]</code> links: an index, playbooks (revised invoices, duplicates, FX), fraud concepts (threshold gaming, remit-address change, split-line stock), one <b>dossier per vendor</b> and <b>decision precedents</b>.</li>
-        <li><b>Agents compile it as they work.</b> After each invoice they append what they learned to the vendor dossier or record a hard call as a precedent, so the next decision is consistent with the last.</li>
-        <li><b>Each turn</b> an agent gets its vendor's dossier and the best full-text matches. The Validator can also search and read the wiki as tools.</li>
-      </ul>
-      <p>Guardrails keep it trustworthy. Agents can only <b>append</b> to vendor and precedent pages, at most once per turn and with a size cap. Playbooks and concepts are curated by humans. Every edit is a revision linked to the run that wrote it, so you can trace any page back to the decision that produced it.</p>
-    </div>
+  <div class="pg"><span>Acme AP · Solution brief</span><span>Results, security and scale</span></div>
+
+  <div class="sec">
+    <h2><span class="n">06</span>What the agents caught</h2>
+    <table>
+      <tr><th style="width:15%">Invoice</th><th>Trap</th><th style="width:26%">Outcome</th></tr>
+      <tr><td>1013</td><td>Each line fits stock, but per SKU it's 22 against 15; total $50 off; a "sample" billed</td><td style="color:var(--no)">Rejected</td></tr>
+      <tr><td>1004 R1</td><td>A revision of an invoice that was already paid</td><td style="color:var(--ok)">Paid the $4,050 difference only</td></tr>
+      <tr><td>1012</td><td>Renamed, misspelled vendor, $25 under the $10K line</td><td style="color:var(--hold)">Held; payee is the master record</td></tr>
+      <tr><td>1011, 1013</td><td>The same invoice sent twice, as a PDF and as text or JSON</td><td style="color:var(--no)">Second copy rejected</td></tr>
+      <tr><td>1005</td><td>Remit address differs from the one on file, plus over-stock</td><td style="color:var(--no)">Rejected</td></tr>
+      <tr><td>1003, 1008</td><td>Unknown vendor and items, urgency, threshold gaming</td><td style="color:var(--no)">Rejected</td></tr>
+    </table>
   </div>
 
   <div class="sec">
     <h2><span class="n">07</span>Systems and security: agents decide, code guarantees</h2>
     <table>
-      <tr><th style="width:22%">Invariant</th><th>How it is enforced</th></tr>
-      <tr><td>Policy ceiling</td><td>Any decision is clamped in code: a blocking error means reject, over $50K goes to a human, over $10K with warnings escalates, 3+ fraud signals reject, and a changed remit address or a foreign currency is always held. Thresholds apply to the <em>whole</em> invoice, so a revision cannot slip a large bill through as a small delta.</td></tr>
-      <tr><td>Payment gate</td><td>Treasury has no LLM. It pays only if the decision is approved, within the ceiling, signed off by Audit on <em>that exact</em> decision version, for a positive amount, never paid before, and to a payee in the <b>vendor master</b>, never a name or address printed on the invoice.</td></tr>
-      <tr><td>Idempotent money</td><td>Claim (unique key = invoice fingerprint + revision), then the bank call, then settle and write the ledger in one transaction. A crash leaves a pending claim that blocks a second payment.</td></tr>
-      <tr><td>LLM limits</td><td>LLM findings are capped at <em>warning</em>; only deterministic controls can block. On JSON, CSV and XML the exact parser overrides the LLM on every money or identity field. An LLM failure sends the case to the human queue; nothing falls back silently.</td></tr>
-      <tr><td>Secrets and access</td><td>API keys live only in a gitignored <code>.env</code> (mode 0600), are verified with the provider before saving and never sent back to the browser. Settings and reset endpoints accept loopback clients only. File endpoints block path traversal, and uploads are size-capped and type-checked.</td></tr>
-      <tr><td>Audit trail</td><td>Structured JSON logs tagged with <code>run_id</code>, a per-run event log of every pass, note, guard decision and memory or wiki access, and an append-only audit table.</td></tr>
+      <tr><th style="width:21%">Invariant</th><th>How it's enforced</th></tr>
+      <tr><td>Policy ceiling</td><td>Every decision is clamped: blocking errors reject, over $50K goes to a human, and remit-address changes or foreign currency are always held.</td></tr>
+      <tr><td>Payment gate</td><td>Treasury has no LLM. It pays only on an approval Audit signed, once, and only to a payee in the <b>vendor master</b>.</td></tr>
+      <tr><td>Idempotent money</td><td>Claim, pay, then settle in one transaction. A crash leaves a claim that blocks a second payment.</td></tr>
+      <tr><td>LLM limits</td><td>Only deterministic controls can block. An LLM failure goes to the human queue, never a silent fallback.</td></tr>
+      <tr><td>Secrets and access</td><td>Keys stay in a gitignored <code>.env</code> and never reach the browser; admin endpoints are local-only.</td></tr>
     </table>
   </div>
 
   <div class="sec">
-    <h2><span class="n">08</span>Scalability: where it is and where it goes</h2>
+    <h2><span class="n">08</span>Scalability: today and next</h2>
     <table>
-      <tr><th style="width:22%">Concern</th><th style="width:39%">Prototype today</th><th>Production path</th></tr>
-      <tr><td>Throughput</td><td>One background worker on a bounded queue. A full queue returns 429 with Retry-After, and the API never blocks.</td><td>A durable job queue (Postgres <code>SKIP LOCKED</code> or SQS) with N workers, <b>partitioned per vendor</b> so duplicate and revision checks stay serial.</td></tr>
-      <tr><td>State</td><td>SQLite in WAL mode; commit on success, roll back on any error.</td><td>Postgres with migrations and row locks; memory and wiki move with it.</td></tr>
-      <tr><td>Long runs</td><td>Runs in flight are closed cleanly on restart.</td><td>LangGraph checkpointing for resumable runs, and <code>interrupt()</code> for an in-app human approval queue.</td></tr>
-      <tr><td>Cost and quality</td><td>Timeouts, retries, hop and turn budgets; tokens and latency logged per call. 36–187 s per invoice.</td><td>Prompt caching, per-tenant spend limits, and a labelled eval set that gates every prompt, model or graph change.</td></tr>
+      <tr><th style="width:21%">Concern</th><th style="width:38%">Prototype today</th><th>Production path</th></tr>
+      <tr><td>Throughput</td><td>One worker on a bounded queue; returns 429 when full</td><td>N workers, <b>partitioned per vendor</b></td></tr>
+      <tr><td>State</td><td>SQLite (WAL), rollback on any error</td><td>Postgres with migrations and row locks</td></tr>
+      <tr><td>Long runs</td><td>In-flight runs closed cleanly on restart</td><td>LangGraph checkpoints, in-app approvals</td></tr>
+      <tr><td>Cost and quality</td><td>Hop budgets; tokens and latency logged</td><td>Prompt caching and an eval gate on changes</td></tr>
     </table>
   </div>
 
   <div class="foot">
+    <h3>References</h3>
     <ol>
-      <li>Code, README and the full run database: <a href="https://github.com/koltzan/acme-ap-agents">github.com/koltzan/acme-ap-agents</a> (<code>data/run-snapshot/</code>).</li>
-      <li>Vectorize, Hindsight docs: <a href="https://hindsight.vectorize.io">hindsight.vectorize.io</a>; source: <a href="https://github.com/vectorize-io/hindsight">github.com/vectorize-io/hindsight</a>.</li>
-      <li>"Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects": <a href="https://arxiv.org/abs/2512.12818">arxiv.org/abs/2512.12818</a>.</li>
-      <li>A. Karpathy, "LLM Wiki": <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">gist.github.com/karpathy/442a6bf555914893e9891c11519de94f</a>.</li>
-      <li>LangGraph (the graph runtime): <a href="https://github.com/langchain-ai/langgraph">github.com/langchain-ai/langgraph</a>.</li>
+      <li>Code, README and the full run database: <a href="https://github.com/koltzan/acme-ap-agents">github.com/koltzan/acme-ap-agents</a></li>
+      <li>Vectorize, Hindsight: <a href="https://hindsight.vectorize.io">hindsight.vectorize.io</a> · <a href="https://github.com/vectorize-io/hindsight">github.com/vectorize-io/hindsight</a></li>
+      <li>"Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects": <a href="https://arxiv.org/abs/2512.12818">arxiv.org/abs/2512.12818</a></li>
+      <li>A. Karpathy, "LLM Wiki": <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">gist.github.com/karpathy/442a6bf555914893e9891c11519de94f</a></li>
+      <li>LangGraph: <a href="https://github.com/langchain-ai/langgraph">github.com/langchain-ai/langgraph</a></li>
     </ol>
   </div>
 </section>
